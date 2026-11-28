@@ -199,7 +199,7 @@
       @media (max-width: 640px) { .access-card { padding: 14px; } }
 
       /* ---------- Stats ---------- */
-      .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+      .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
       .stat {
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
         padding: 18px; box-shadow: var(--shadow);
@@ -345,9 +345,13 @@
       .came-options { display: flex; gap: 8px; flex-wrap: wrap; }
       .came-option { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.92rem; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; min-height: 42px; }
       .came-option input { accent-color: var(--purple-bright); width: 17px; height: 17px; margin: 0; flex: 0 0 auto; }
-      .task-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
-      .task-row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
-      .task-row .field { flex: 1 1 260px; }
+      .task-rows { display: flex; flex-direction: column; gap: 14px; margin-bottom: 12px; }
+      .task-row { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+      .task-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .task-row-num { font-family: "Sora", sans-serif; font-weight: 800; font-size: 0.95rem; }
+      .task-row-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      @media (max-width: 760px) { .task-row-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 480px) { .task-row-grid { grid-template-columns: 1fr; } }
       .task-row-remove {
         font-weight: 800; font-size: 0.86rem; padding: 7px 12px; border-radius: 8px;
         border: 1.5px solid var(--line); background: var(--surface); color: var(--red);
@@ -569,7 +573,7 @@
         <h1>One place for the team’s <span class="gold">tasks &amp; daily updates</span>.</h1>
         <p class="hero-lede">Sabahat, Talha &amp; Erfan are all CEOs with full access.</p>
         <div class="hero-actions">
-          <a class="btn btn-gold" href="#board">Open Today’s Board</a>
+          <a class="btn btn-gold" href="#board">Open the board</a>
         </div>
         <div class="hero-meta">
           <span class="hero-chip"><span class="dot"></span> Students stored in the Sheet — Students tab</span>
@@ -600,10 +604,10 @@
         </div>
       </section>
 
-      <!-- Today's board -->
+      <!-- Task board -->
       <section id="board" aria-labelledby="board-h">
         <div class="section-head">
-          <h2 id="board-h">Today’s board — <span id="boardDate"></span></h2>
+          <h2 id="board-h">Task board — <span id="boardDate"></span></h2>
           <p id="boardScope"></p>
         </div>
         <p class="board-colour-legend" aria-label="Colour meaning"><span class="cdot cdot-green" aria-hidden="true"></span> Done <span class="sep" aria-hidden="true">·</span> <span class="cdot cdot-yellow" aria-hidden="true"></span> Due today <span class="sep" aria-hidden="true">·</span> <span class="cdot cdot-red" aria-hidden="true"></span> Overdue</p>
@@ -774,58 +778,22 @@
       <section aria-labelledby="assign-h">
         <div class="section-head">
           <h2 id="assign-h">Assign tasks</h2>
-          <p>Write as many tasks as you need — Task 1, Task 2, Task 3 — pick one member, and assign them all in one go. Or give a task to yourself. Pick any due date: today, in 3 days, next week. Add a note, a file link, or make them repeat.</p>
+          <p>Write as many tasks as you need — Task 1, Task 2, Task 3 — and give every task its own type (General, Student, Agent, Internal or External), its own student or agent, due date, priority, note, link and repeat setting. Then pick one member and assign them all in one go — or give them to yourself.</p>
         </div>
         <div class="card">
           <form id="assignForm">
             <div class="form-grid">
               <div class="field full">
-                <span style="font-weight:800; font-size:0.88rem;" id="tasksLabel">Tasks</span>
+                <span style="font-weight:800; font-size:0.88rem;" id="tasksLabel">Tasks — every task has its own details</span>
                 <div class="task-rows" id="taskRows" role="group" aria-labelledby="tasksLabel"></div>
                 <div>
                   <button class="add-row-btn" type="button" id="addTaskRowBtn">+ Add another task</button>
                 </div>
-                <p class="task-rows-hint">All the tasks above go to the one member you pick below — with the same due date, priority and repeat setting for the whole batch.</p>
+                <p class="task-rows-hint">Each task above carries its own type, student, agent, due date, priority, note and link — Task 1 can be an agent task due today while Task 2 is a general task due next week. Only “Assign to” below is shared: the whole batch goes to that one member.</p>
               </div>
               <div class="field">
-                <label for="fAssignee">Assign to</label>
+                <label for="fAssignee">Assign to — the whole batch goes to this member</label>
                 <select id="fAssignee"></select>
-              </div>
-              <div class="field">
-                <label for="fStudent">About a student (optional)</label>
-                <select id="fStudent"><option value="">— No student — general task</option></select>
-              </div>
-              <div class="field">
-                <label for="fAgent">B2B agent (optional)</label>
-                <select id="fAgent"><option value="">— No agent</option></select>
-              </div>
-              <div class="field">
-                <label for="fDue">Due date</label>
-                <input id="fDue" type="date" required />
-              </div>
-              <div class="field">
-                <label for="fPriority">Priority</label>
-                <select id="fPriority">
-                  <option>High</option>
-                  <option selected>Medium</option>
-                  <option>Low</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="fRepeat">Repeats</label>
-                <select id="fRepeat">
-                  <option value="none" selected>Does not repeat</option>
-                  <option value="daily">Every day</option>
-                  <option value="weekly">Every week</option>
-                </select>
-              </div>
-              <div class="field full">
-                <label for="fNote">Note (optional, applies to all tasks above) — instructions, or what a B2B agent replied</label>
-                <input id="fNote" type="text" placeholder="e.g. Ahmed replied — 2 students tomorrow" />
-              </div>
-              <div class="field full">
-                <label for="fLink">Link (optional, applies to all tasks above) — poster file, lead sheet, Drive folder…</label>
-                <input id="fLink" type="url" placeholder="https://…" />
               </div>
             </div>
             <div class="form-actions">
@@ -899,9 +867,9 @@
             </table>
           </div>
         </div>
-        <div class="card" style="margin-bottom:18px;">
-          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:4px;">This month — stayed due</h3>
-          <p style="color:var(--ink-soft); font-size:0.93rem; margin-bottom:14px;">For each person: how many tasks were due this month, how many are done, and how many stayed due — the due date has passed and the task is still not done. The stayed-due tasks are listed by name, so nothing hides inside a number.</p>
+        <div class="card">
+          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:4px;">Stayed due &amp; scores — for the dates you pick</h3>
+          <p style="color:var(--ink-soft); font-size:0.93rem; margin-bottom:14px;">One pair of dates drives everything in this card: the stayed-due list, the scores and the downloaded report all cover exactly these dates. For each person: how many tasks were due, how many are done, how many are waiting for a CEO check, and how many stayed due — the due date has passed and the task is still not finished. The stayed-due tasks are listed by name, so nothing hides inside a number. The dates start on this month — change them to any period.</p>
           <div class="range-row">
             <div class="field">
               <label for="reportFrom">From date</label>
@@ -915,21 +883,7 @@
           </div>
           <p id="reportStatus" role="alert" style="color:var(--red); font-weight:700; font-size:0.92rem; min-height:1.2em; margin-bottom:14px;"></p>
           <div id="monthReport"></div>
-        </div>
-        <div class="card">
-          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:14px;">Score for a date range</h3>
-          <div class="range-row">
-            <div class="field">
-              <label for="rangeFrom">From</label>
-              <input id="rangeFrom" type="date" />
-            </div>
-            <div class="field">
-              <label for="rangeTo">To</label>
-              <input id="rangeTo" type="date" />
-            </div>
-            <button class="btn btn-purple" id="rangeBtn" type="button">Show scores</button>
-          </div>
-          <div id="rangeResult"></div>
+          <div id="rangeResult" style="margin-top:18px;"></div>
         </div>
       </section>
 
@@ -1053,7 +1007,7 @@
               <tr><td>Status</td><td>Where the task stands right now.</td><td><span class="pill pill-status">Not Started</span> <span class="pill pill-status">In Progress</span> <span class="pill pill-check">Waiting for Check</span> <span class="pill pill-done">Done</span></td></tr>
               <tr><td>Created Date</td><td>The date the task was added.</td><td>2026-11-27</td></tr>
               <tr><td>Completed Date</td><td>Filled in only when the task is Done and checked.</td><td>—</td></tr>
-              <tr><td>Notes</td><td>Instructions, file links, and B2B agent replies.</td><td>Ahmed replied — 2 students tomorrow</td></tr>
+              <tr><td>Notes</td><td>Instructions, file links, and B2B agent replies — plus the task’s type and linked student, saved at the end as [Type: …] and [Student: …] so they survive a refresh.</td><td>Ahmed replied — 2 students tomorrow [Type: Agent] [Student: Zain Ullah]</td></tr>
             </tbody>
           </table>
           <div class="panel-actions">
@@ -1243,10 +1197,19 @@ Tomorrow's Plan:</pre>
             return false;
           });
         }
-        /* The Notes column holds the note and the link together, exactly as addTask writes it. */
+        /* The Notes column holds the note, the link, the task type and the linked
+           student's name together, exactly as addTask writes it. Type and student
+           ride in the note as [Type: …] / [Student: …] markers so they survive a
+           refresh — the Tasks tab has no column of its own for them. The reader
+           (applySheetData) strips the markers back out of the visible note. */
         function taskNotesForSheet(task) {
           var notes = task.note || '';
           if (task.link) notes = (notes ? notes + ' ' : '') + task.link;
+          if (task.type && task.type !== 'General') notes = (notes ? notes + ' ' : '') + '[Type: ' + task.type + ']';
+          if (task.studentId) {
+            var st = studentById(task.studentId);
+            if (st) notes = (notes ? notes + ' ' : '') + '[Student: ' + st.name + ']';
+          }
           return notes;
         }
         function persistTaskStatus(task) {
@@ -1258,13 +1221,12 @@ Tomorrow's Plan:</pre>
           }).then(function (ok) { if (ok) refreshFromSheet(); });
         }
         function persistNewTask(task) {
-          var notes = task.note || '';
-          if (task.link) notes = (notes ? notes + ' ' : '') + task.link;
+          var st = task.studentId ? studentById(task.studentId) : null;
           return sheetPost({
             action: 'addTask', taskId: task.id, title: task.title, assignedTo: task.assignee,
             priority: task.priority, dueDate: toYMD(task.due), status: task.status,
-            createdDate: toYMD(task.created || new Date()), completedDate: '', notes: notes,
-            agent: task.agent || ''
+            createdDate: toYMD(task.created || new Date()), completedDate: '', notes: taskNotesForSheet(task),
+            agent: task.agent || '', student: st ? st.name : '', type: task.type || 'General'
           });
         }
         /* Row 1 is a title row and row 2 the header row — real data starts at row 3.
@@ -1398,11 +1360,18 @@ Tomorrow's Plan:</pre>
             var num = parseInt((id.match(/(\d+)/) || [0, 0])[1], 10) || 0;
             if (num > maxT) maxT = num;
             var notesRaw = cellStr(r, 8);
-            var linkMatch = notesRaw.match(/https?:\/\/[^\s]+/);
+            var typeMatch = notesRaw.match(/\[Type:\s*([^\]]+)\]/);
+            var studentMatch = notesRaw.match(/\[Student:\s*([^\]]+)\]/);
+            var markerType = typeMatch ? typeMatch[1].trim() : '';
+            var markerStudent = studentMatch ? studentMatch[1].trim() : '';
+            var cleanedNotes = notesRaw.replace(/\[Type:\s*[^\]]+\]/g, '').replace(/\[Student:\s*[^\]]+\]/g, '').replace(/\s{2,}/g, ' ').trim();
+            var linkMatch = cleanedNotes.match(/https?:\/\/[^\s]+/);
             var link = linkMatch ? linkMatch[0] : '';
-            var note = link ? notesRaw.replace(link, '').trim() : notesRaw;
+            var note = link ? cleanedNotes.replace(link, '').trim() : cleanedNotes;
             var old = oldTasksById[id];
             var oldStudentName = old && old.studentId ? oldStudentNameById[old.studentId] : '';
+            var agentName = cellStr(r, 9) || (old ? old.agent : '');
+            var linkedStudentName = (markerStudent && newStudentIdByName[markerStudent]) ? markerStudent : oldStudentName;
             newTasks.push({
               id: id || ('T-' + ('00' + (maxT + 1)).slice(-3)),
               title: title,
@@ -1417,11 +1386,17 @@ Tomorrow's Plan:</pre>
               link: link || (old ? old.link : ''),
               b2b: old ? old.b2b : false,
               repeat: old ? old.repeat : 'none',
-              studentId: oldStudentName && newStudentIdByName[oldStudentName] ? newStudentIdByName[oldStudentName] : '',
-              agent: cellStr(r, 9) || (old ? old.agent : '')
+              type: markerType || (old ? old.type : '') || '',
+              studentId: linkedStudentName && newStudentIdByName[linkedStudentName] ? newStudentIdByName[linkedStudentName] : '',
+              agent: agentName
             });
           });
           tasks = newTasks;
+          /* A task with no saved type takes it from its links: about a student
+             → Student, naming an agent → Agent, otherwise General. */
+          tasks.forEach(function (t) {
+            if (!t.type) t.type = t.studentId ? 'Student' : (t.agent ? 'Agent' : 'General');
+          });
           /* New Task IDs continue from the highest T-number in the Sheet. */
           nextId = maxT + 1;
 
@@ -1675,7 +1650,8 @@ Tomorrow's Plan:</pre>
             note: opts.note || '', link: opts.link || '',
             b2b: !!opts.b2b, repeat: opts.repeat || 'none',
             studentId: opts.studentId || '',
-            agent: opts.agent || ''
+            agent: opts.agent || '',
+            type: opts.type || (opts.studentId ? 'Student' : (opts.agent ? 'Agent' : 'General'))
           };
         }
         var tasks = [
@@ -1715,6 +1691,10 @@ Tomorrow's Plan:</pre>
           if (due === today) return { key: 'today', label: 'Due today', pill: 'pill-today' };
           return { key: 'future', label: 'Coming up', pill: 'pill-status' };
         }
+        /* A task the member has finished from their side: Done, or marked done
+           and waiting for a CEO's check. It no longer counts as pending or
+           stayed due — only the check is outstanding, not the work. */
+        function finishedByMember(task) { return task.status === 'Done' || task.status === 'Waiting for Check'; }
         function isCeo(m) { return m.role === 'ceo'; }
         function visibleTasks() {
           if (isCeo(viewer)) return tasks.slice();
@@ -1829,7 +1809,7 @@ Tomorrow's Plan:</pre>
           teamTodayList.innerHTML = people.map(function (m) {
             var c = personColor(m.name, members.indexOf(m));
             var dueToday = tasksDueOn(m.name, today);
-            var doneToday = dueToday.filter(function (t) { return t.status === 'Done'; }).length;
+            var doneToday = dueToday.filter(finishedByMember).length;
             return '<div class="tt-row">' +
               '<span class="tt-avatar" aria-hidden="true" style="--pc:' + c.bg + ';--pc-fg:' + c.fg + '">' + esc(initials(m.name)) + '</span>' +
               '<span class="p-name">' + esc(m.name) + (isCeo(m) ? ' · CEO' : '') + '</span>' +
@@ -1872,12 +1852,13 @@ Tomorrow's Plan:</pre>
             : 'Only your own tasks — what you have done and what is still pending. Use the due filters to focus on today, tomorrow or this week.';
           renderBoardFilters();
           var base = boardTasks();
-          var counts = { done: 0, today: 0, overdue: 0, check: 0 };
+          var counts = { done: 0, today: 0, overdue: 0, check: 0, future: 0 };
           base.forEach(function (t) { var c = colourOf(t); if (counts[c.key] != null) counts[c.key]++; });
           statGrid.innerHTML =
             '<div class="stat s-red"><div class="num">' + counts.overdue + '</div><div class="lbl">Overdue</div></div>' +
             '<div class="stat s-amber"><div class="num">' + counts.today + '</div><div class="lbl">Due today</div></div>' +
             '<div class="stat"><div class="num">' + counts.check + '</div><div class="lbl">Waiting for check</div></div>' +
+            '<div class="stat"><div class="num">' + counts.future + '</div><div class="lbl">Coming up</div></div>' +
             '<div class="stat s-green"><div class="num">' + counts.done + '</div><div class="lbl">Done</div></div>';
 
           var vis = base.filter(matchesDueFilter);
@@ -1917,6 +1898,7 @@ Tomorrow's Plan:</pre>
             html += '<div class="task-meta"><span class="task-avatar" aria-hidden="true" style="width:22px;height:22px;font-size:0.62rem;background:' + personColor(t.assignee, members.findIndex(function(x){return x.name===t.assignee;})).bg + ';color:' + personColor(t.assignee, members.findIndex(function(x){return x.name===t.assignee;})).fg + ';border-color:transparent;">' + esc(initials(t.assignee)) + '</span><span>For <strong>' + esc(t.assignee) + '</strong></span><span>Given by ' + esc(t.by) + '</span><span>Due <strong>' + fmtShort(t.due) + '</strong></span><span>' + t.id + '</span></div></div></div>';
             html += '<div style="display:flex; gap:6px; flex-wrap:wrap; flex:0 0 auto;"><span class="pill ' + c.pill + '">' + c.label + '</span>' +
               '<span class="pill ' + prioPill + '">' + esc(t.priority) + '</span>' +
+              (t.type && t.type !== 'General' ? '<span class="pill pill-status">Type: ' + esc(t.type) + '</span>' : '') +
               (t.b2b ? '<span class="pill pill-b2b">B2B agent</span>' : '') +
               (t.agent ? '<span class="pill pill-b2b">Agent: ' + esc(t.agent) + '</span>' : '') +
               (t.repeat !== 'none' ? '<span class="pill pill-status">Repeats ' + (t.repeat === 'daily' ? 'daily' : 'weekly') + '</span>' : '') +
@@ -1992,7 +1974,8 @@ Tomorrow's Plan:</pre>
             created: new Date(), completed: null,
             note: '', link: task.link, b2b: task.b2b, repeat: task.repeat,
             studentId: task.studentId || '',
-            agent: task.agent || ''
+            agent: task.agent || '',
+            type: task.type || 'General'
           };
           tasks.push(spawned);
           persistNewTask(spawned).then(function (ok) { if (ok) refreshFromSheet(); });
@@ -2010,7 +1993,7 @@ Tomorrow's Plan:</pre>
           var today = startOfDay(new Date()).getTime();
           var scope = isCeo(viewer) ? tasks : tasks.filter(function (t) { return t.assignee === viewer.name; });
           var pending = scope.filter(function (t) {
-            return t.status !== 'Done' && startOfDay(t.due).getTime() <= today;
+            return !finishedByMember(t) && startOfDay(t.due).getTime() <= today;
           }).sort(function (a, b) { return a.due - b.due; });
 
           var pendingEl = document.getElementById('pendingToday');
@@ -2030,12 +2013,13 @@ Tomorrow's Plan:</pre>
             checklistEl.innerHTML = people.map(function (m) {
               var dueToday = tasksDueOn(m.name, today);
               var doneToday = dueToday.filter(function (t) { return t.status === 'Done'; }).length;
-              var pendToday = dueToday.length - doneToday;
+              var checkToday = dueToday.filter(function (t) { return t.status === 'Waiting for Check'; }).length;
+              var pendToday = dueToday.length - doneToday - checkToday;
               var reported = hasReport(m.name);
               var taskTag, reportTag;
               if (m.onLeave) taskTag = '<span class="pill pill-onleave">On leave today</span>';
               else if (!dueToday.length) taskTag = '<span class="pill pill-notask">No tasks today</span>';
-              else taskTag = '<span class="pill ' + (pendToday ? 'pill-today' : 'pill-done') + '">' + dueToday.length + ' task' + (dueToday.length === 1 ? '' : 's') + ' today · ' + doneToday + ' done' + (pendToday ? ' · ' + pendToday + ' pending' : '') + '</span>';
+              else taskTag = '<span class="pill ' + (pendToday ? 'pill-today' : 'pill-done') + '">' + dueToday.length + ' task' + (dueToday.length === 1 ? '' : 's') + ' today · ' + doneToday + ' done' + (checkToday ? ' · ' + checkToday + ' waiting for check' : '') + (pendToday ? ' · ' + pendToday + ' pending' : '') + '</span>';
               if (m.onLeave) reportTag = '<span class="pill pill-onleave">On leave — no report needed</span>';
               else reportTag = reported ? '<span class="pill pill-reported">Report sent ✓</span>' : '<span class="pill pill-noreport">Report not sent</span>';
               var sub = m.onLeave ? 'Marked on leave — tasks won’t count as overdue today.'
@@ -2104,44 +2088,60 @@ Tomorrow's Plan:</pre>
               '<td>' + scoreCell(mo) + '</td><td><div class="score-bar"><span style="width:' + (mo.pct || 0) + '%"></span></div></td></tr>';
           }).join('');
         }
-        /* This month per person: due / done / stayed due, with the stayed-due tasks named. */
+        /* The one pair of report dates — the stayed-due list, the range scores
+           and the CSV download all read these same two pickers. */
+        function pickedRange() {
+          var fromEl = document.getElementById('reportFrom');
+          var toEl = document.getElementById('reportTo');
+          var from = fromEl && fromEl.value ? parseSheetDate(fromEl.value) : monthStart();
+          var to = toEl && toEl.value ? parseSheetDate(toEl.value) : startOfDay(new Date());
+          if (!from) from = monthStart();
+          if (!to) to = startOfDay(new Date());
+          from = startOfDay(from); to = startOfDay(to);
+          return { from: from, to: to, valid: to.getTime() >= from.getTime() };
+        }
+        /* Stayed due for the picked dates: due / done / waiting / stayed due per
+           person, with the stayed-due tasks named. A task waiting for a CEO
+           check is finished by the member, so it never counts as stayed due. */
         function renderMonthReport() {
           var box = document.getElementById('monthReport');
           if (!box) return;
+          var range = pickedRange();
+          if (!range.valid) { box.innerHTML = '<p class="empty-note">The To date is before the From date — fix the dates above and this list, the scores and the report will follow.</p>'; return; }
           var rows = isCeo(viewer) ? members : members.filter(function (m) { return m.name === viewer.name; });
-          var mFrom = monthStart();
-          var mTo = new Date(mFrom.getFullYear(), mFrom.getMonth() + 1, 0);
           var today = startOfDay(new Date()).getTime();
-          box.innerHTML = rows.map(function (m) {
+          var html = '<p style="color:var(--ink-soft); font-size:0.9rem; font-weight:700; margin-bottom:12px;">Covering ' + fmtShort(range.from) + ' – ' + fmtShort(range.to) + '</p>';
+          html += rows.map(function (m) {
             var mine = tasks.filter(function (t) {
               var d = startOfDay(t.due).getTime();
-              return t.assignee === m.name && d >= mFrom.getTime() && d <= mTo.getTime();
+              return t.assignee === m.name && d >= range.from.getTime() && d <= range.to.getTime();
             });
             var done = mine.filter(function (t) { return t.status === 'Done'; }).length;
-            var stayed = mine.filter(function (t) { return t.status !== 'Done' && startOfDay(t.due).getTime() < today; })
+            var waiting = mine.filter(function (t) { return t.status === 'Waiting for Check'; }).length;
+            var stayed = mine.filter(function (t) { return !finishedByMember(t) && startOfDay(t.due).getTime() < today; })
               .sort(function (a, b) { return a.due - b.due; });
-            var html = '<div class="person-row" style="margin-bottom:10px;"><div class="p-who"><div><div class="p-name">' + esc(m.name) + (isCeo(m) ? ' · CEO' : '') + '</div>' +
-              '<div class="p-sub">' + mine.length + ' due this month · ' + done + ' done · ' + stayed.length + ' stayed due</div></div></div>' +
+            var h = '<div class="person-row" style="margin-bottom:10px;"><div class="p-who"><div><div class="p-name">' + esc(m.name) + (isCeo(m) ? ' · CEO' : '') + '</div>' +
+              '<div class="p-sub">' + mine.length + ' due in this period · ' + done + ' done' + (waiting ? ' · ' + waiting + ' waiting for check' : '') + ' · ' + stayed.length + ' stayed due</div></div></div>' +
               '<div class="p-tags"><span class="pill ' + (stayed.length ? 'pill-overdue' : 'pill-done') + '">' + (stayed.length ? stayed.length + ' stayed due' : 'Nothing stayed due') + '</span></div></div>';
             if (stayed.length) {
-              html += '<ul class="pending-list" style="margin:-2px 0 14px;">' + stayed.map(function (t) {
+              h += '<ul class="pending-list" style="margin:-2px 0 14px;">' + stayed.map(function (t) {
                 var c = colourOf(t);
                 return '<li><span><strong>' + esc(t.title) + '</strong><br /><span style="color:var(--ink-soft); font-size:0.86rem;">Due ' + fmtShort(t.due) + ' · ' + t.id + '</span></span><span class="pill ' + c.pill + '">' + c.label + '</span></li>';
               }).join('') + '</ul>';
             }
-            return html;
+            return h;
           }).join('');
+          box.innerHTML = html;
         }
         function renderRange() {
-          var fromVal = document.getElementById('rangeFrom').value;
-          var toVal = document.getElementById('rangeTo').value;
           var box = document.getElementById('rangeResult');
-          if (!fromVal || !toVal) { box.innerHTML = '<p class="empty-note">Pick a start date and an end date, then tap “Show scores”.</p>'; return; }
-          var from = startOfDay(new Date(fromVal + 'T00:00:00'));
-          var to = startOfDay(new Date(toVal + 'T00:00:00'));
-          if (to.getTime() < from.getTime()) { box.innerHTML = '<p class="empty-note">The end date is before the start date — swap them and try again.</p>'; return; }
+          if (!box) return;
+          var range = pickedRange();
+          if (!range.valid) { box.innerHTML = ''; return; }
+          var from = range.from;
+          var to = range.to;
           var rows = isCeo(viewer) ? members : members.filter(function (m) { return m.name === viewer.name; });
-          box.innerHTML = '<div style="overflow-x:auto;"><table class="score-table"><thead><tr><th scope="col">Member</th><th scope="col">Score · ' + fmtShort(from) + ' – ' + fmtShort(to) + '</th><th scope="col"></th></tr></thead><tbody>' +
+          box.innerHTML = '<h4 style="font-size:1rem; margin:0 0 10px;">Scores for these dates</h4><div style="overflow-x:auto;"><table class="score-table"><thead><tr><th scope="col">Member</th><th scope="col">Score · ' + fmtShort(from) + ' – ' + fmtShort(to) + '</th><th scope="col"></th></tr></thead><tbody>' +
             rows.map(function (m) {
               var s = scoreFor(m.name, from, to);
               return '<tr><td>' + esc(m.name) + '</td><td>' + scoreCell(s) + '</td><td><div class="score-bar"><span style="width:' + (s.pct || 0) + '%"></span></div></td></tr>';
@@ -2555,6 +2555,20 @@ Tomorrow's Plan:</pre>
         }
 
         /* ---------- Assign form options ---------- */
+        /* Each task row has its OWN student and agent dropdowns, so one task in
+           a batch can be about a student, the next about a B2B agent, and the
+           next general. These builders fill one row's dropdowns, keeping the
+           row's current pick. */
+        function studentOptionsHtml(selectedId) {
+          return '<option value="">— No student — general task</option>' + students.map(function (s) {
+            return '<option value="' + s.id + '"' + (s.id === selectedId ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.country) + ')</option>';
+          }).join('');
+        }
+        function agentOptionsHtml(selectedName) {
+          return '<option value="">— No agent</option>' + visibleAgents().map(function (a) {
+            return '<option value="' + esc(a.name) + '"' + (a.name === selectedName ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.country) + ')</option>';
+          }).join('');
+        }
         function renderAssignOptions() {
           var sel = document.getElementById('fAssignee');
           var current = sel.value;
@@ -2563,20 +2577,14 @@ Tomorrow's Plan:</pre>
           }).join('');
           if (current && members.some(function (m) { return m.name === current; })) sel.value = current;
           else sel.value = viewer.name;
-          var fs = document.getElementById('fStudent');
-          if (fs) {
-            var curS = fs.value;
-            var pool = isCeo(viewer) ? students : students.slice();
-            fs.innerHTML = '<option value="">— No student — general task</option>' + pool.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + ' (' + esc(s.country) + ')</option>'; }).join('');
-            if (curS && students.some(function (s) { return s.id === curS; })) fs.value = curS;
-          }
-          var fa = document.getElementById('fAgent');
-          if (fa) {
-            var curA = fa.value;
-            var poolA = visibleAgents();
-            fa.innerHTML = '<option value="">— No agent</option>' + poolA.map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + ' (' + esc(a.country) + ')</option>'; }).join('');
-            if (curA && poolA.some(function (a) { return a.name === curA; })) fa.value = curA;
-          }
+          /* Refresh every task row's own student / agent dropdowns (the lists
+             change as students and agents are added), keeping each row's pick. */
+          Array.prototype.forEach.call(document.querySelectorAll('.task-student-select'), function (s) {
+            s.innerHTML = studentOptionsHtml(s.value);
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('.task-agent-select'), function (s) {
+            s.innerHTML = agentOptionsHtml(s.value);
+          });
         }
 
         function renderAll() {
@@ -2593,15 +2601,9 @@ Tomorrow's Plan:</pre>
         }
 
         /* ---------- Forms ---------- */
-        var dueInput = document.getElementById('fDue');
-        dueInput.value = startOfDay(new Date()).toISOString().slice(0, 10);
-        var rangeFrom = document.getElementById('rangeFrom');
-        var rangeTo = document.getElementById('rangeTo');
-        rangeFrom.value = addDays(startOfDay(new Date()), -29).toISOString().slice(0, 10);
-        rangeTo.value = startOfDay(new Date()).toISOString().slice(0, 10);
-        document.getElementById('rangeBtn').addEventListener('click', renderRange);
-        rangeFrom.addEventListener('change', renderRange);
-        rangeTo.addEventListener('change', renderRange);
+        /* Due date, priority, repeats, note and link now live on each task row
+           (see addTaskRow below) — there are no shared batch fields left. The
+           report From/To pickers are set where the report download is wired. */
 
         /* ---------- CEO "View as" preview (session bar dropdown) ---------- */
         document.getElementById('viewAsSelect').addEventListener('change', function (e) {
@@ -2666,15 +2668,34 @@ Tomorrow's Plan:</pre>
         /* ---------- Multiple task rows (Task 1, Task 2, …) ---------- */
         var taskRowsEl = document.getElementById('taskRows');
         var taskRowCount = 0;
+        var TASK_ROW_FIELDS = [
+          ['.task-title-input', 'fTitle'],
+          ['.task-type-select', 'fType'],
+          ['.task-student-select', 'fStudent'],
+          ['.task-agent-select', 'fAgent'],
+          ['.task-due-input', 'fDue'],
+          ['.task-priority-select', 'fPriority'],
+          ['.task-repeat-select', 'fRepeat'],
+          ['.task-note-input', 'fRowNote'],
+          ['.task-link-input', 'fRowLink']
+        ];
         function renumberTaskRows() {
           var rows = taskRowsEl.querySelectorAll('.task-row');
           Array.prototype.forEach.call(rows, function (row, i) {
-            var label = row.querySelector('label');
-            var input = row.querySelector('input');
-            var removeBtn = row.querySelector('.task-row-remove');
             var n = i + 1;
-            if (label) { label.textContent = 'Task ' + n; label.setAttribute('for', 'fTitle-' + n); }
-            if (input) { input.id = 'fTitle-' + n; input.placeholder = n === 1 ? 'e.g. Ask B2B agent Ahmed for his Dubai student list' : 'Task ' + n + ' — what else needs doing?'; }
+            var num = row.querySelector('.task-row-num');
+            if (num) num.textContent = 'Task ' + n;
+            TASK_ROW_FIELDS.forEach(function (pair) {
+              var control = row.querySelector(pair[0]);
+              if (!control) return;
+              control.id = pair[1] + '-' + n;
+              var field = control.closest('.field');
+              var label = field ? field.querySelector('label') : null;
+              if (label) label.setAttribute('for', pair[1] + '-' + n);
+            });
+            var input = row.querySelector('.task-title-input');
+            if (input) input.placeholder = n === 1 ? 'e.g. Ask B2B agent Ahmed for his Dubai student list' : 'Task ' + n + ' — what else needs doing?';
+            var removeBtn = row.querySelector('.task-row-remove');
             if (removeBtn) {
               removeBtn.setAttribute('aria-label', 'Remove Task ' + n);
               removeBtn.style.display = rows.length > 1 ? '' : 'none';
@@ -2687,10 +2708,22 @@ Tomorrow's Plan:</pre>
           taskRowCount++;
           var row = document.createElement('div');
           row.className = 'task-row';
-          row.innerHTML = '<div class="field"><label>Task</label><input type="text" class="task-title-input" value="" /></div>' +
-            '<button type="button" class="task-row-remove">Remove</button>';
-          var input = row.querySelector('input');
+          row.innerHTML = '<div class="task-row-head"><span class="task-row-num">Task</span><button type="button" class="task-row-remove">Remove</button></div>' +
+            '<div class="field"><label>What needs doing?</label><input type="text" class="task-title-input" value="" /></div>' +
+            '<div class="task-row-grid">' +
+              '<div class="field"><label>Task type</label><select class="task-type-select"><option>General</option><option>Student</option><option>Agent</option><option>Internal</option><option>External</option></select></div>' +
+              '<div class="field"><label>About a student (optional)</label><select class="task-student-select">' + studentOptionsHtml('') + '</select></div>' +
+              '<div class="field"><label>B2B agent (optional)</label><select class="task-agent-select">' + agentOptionsHtml('') + '</select></div>' +
+              '<div class="field"><label>Due date</label><input type="date" class="task-due-input" /></div>' +
+              '<div class="field"><label>Priority</label><select class="task-priority-select"><option>High</option><option selected>Medium</option><option>Low</option></select></div>' +
+              '<div class="field"><label>Repeats</label><select class="task-repeat-select"><option value="none" selected>Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option></select></div>' +
+            '</div>' +
+            '<div class="field"><label>Note (optional) — instructions, or what a B2B agent replied</label><input type="text" class="task-note-input" placeholder="e.g. Ahmed replied — 2 students tomorrow" /></div>' +
+            '<div class="field"><label>Link (optional) — poster file, lead sheet, Drive folder…</label><input type="url" class="task-link-input" placeholder="https://…" /></div>';
+          var input = row.querySelector('.task-title-input');
           if (value) input.value = value;
+          var dueEl = row.querySelector('.task-due-input');
+          if (dueEl) dueEl.value = todayYMD();
           row.querySelector('.task-row-remove').addEventListener('click', function () {
             row.parentNode.removeChild(row);
             renumberTaskRows();
@@ -2705,9 +2738,33 @@ Tomorrow's Plan:</pre>
 
         document.getElementById('assignForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          var titles = Array.prototype.map.call(taskRowsEl.querySelectorAll('.task-title-input'), function (input) {
-            return input.value.trim();
-          }).filter(function (t) { return t.length > 0; });
+          /* Each row carries ALL of its own details — title, type, student,
+             agent, due date, priority, repeats, note and link — so one batch
+             can mix an agent task due today, a student task due Friday and a
+             general task due next week. Only the assignee is shared. */
+          var entries = Array.prototype.map.call(taskRowsEl.querySelectorAll('.task-row'), function (row) {
+            function val(sel) { var el = row.querySelector(sel); return el ? el.value : ''; }
+            var type = val('.task-type-select') || 'General';
+            var studentId = val('.task-student-select') || '';
+            var agentName = val('.task-agent-select') || '';
+            /* If the type was left on General but a student or agent was
+               picked, the pick decides the type — card and Sheet agree. */
+            if (type === 'General' && studentId) type = 'Student';
+            else if (type === 'General' && agentName) type = 'Agent';
+            var dueVal = val('.task-due-input');
+            return {
+              title: val('.task-title-input').trim(),
+              type: type,
+              studentId: studentId,
+              agentName: agentName,
+              due: dueVal ? startOfDay(new Date(dueVal + 'T00:00:00')) : startOfDay(new Date()),
+              priority: val('.task-priority-select') || 'Medium',
+              repeat: val('.task-repeat-select') || 'none',
+              note: val('.task-note-input').trim(),
+              link: val('.task-link-input').trim()
+            };
+          }).filter(function (en) { return en.title.length > 0; });
+          var titles = entries.map(function (en) { return en.title; });
           var statusEl = document.getElementById('assignStatus');
           if (!titles.length) {
             statusEl.textContent = 'Write at least one task first — Task 1 is empty.';
@@ -2715,54 +2772,45 @@ Tomorrow's Plan:</pre>
             if (firstInput) firstInput.focus();
             return;
           }
-          var dueVal = dueInput.value;
-          var due = dueVal ? startOfDay(new Date(dueVal + 'T00:00:00')) : new Date();
           var assignee = document.getElementById('fAssignee').value;
-          var studentId = document.getElementById('fStudent').value || '';
-          var agentName = document.getElementById('fAgent').value || '';
-          var priority = document.getElementById('fPriority').value;
-          var note = document.getElementById('fNote').value.trim();
-          var link = document.getElementById('fLink').value.trim();
-          var repeat = document.getElementById('fRepeat').value;
           var createdTasks = [];
-          titles.forEach(function (title) {
+          entries.forEach(function (en) {
+            var title = en.title;
             var nt = {
               id: nextTaskId(),
               title: title,
               assignee: assignee,
               by: viewer.name,
-              due: due,
-              priority: priority,
+              due: en.due,
+              priority: en.priority,
               status: 'Not Started',
               created: new Date(), completed: null,
-              note: note,
-              link: link,
-              b2b: !!agentName,
-              repeat: repeat,
-              studentId: studentId,
-              agent: agentName
+              note: en.note,
+              link: en.link,
+              b2b: !!en.agentName,
+              repeat: en.repeat,
+              studentId: en.studentId,
+              agent: en.agentName,
+              type: en.type
             };
             tasks.push(nt);
             createdTasks.push(nt);
-            if (studentId) { var st = studentById(studentId); if (st) st.timeline.push({ date: new Date(), by: viewer.name, text: 'Task assigned to ' + assignee + ': ' + title }); }
+            if (en.studentId) { var st = studentById(en.studentId); if (st) st.timeline.push({ date: new Date(), by: viewer.name, text: 'Task assigned to ' + assignee + ': ' + title }); }
           });
           if (sheetConnected) {
             createdTasks.reduce(function (p, t) { return p.then(function () { return persistNewTask(t); }); }, Promise.resolve())
               .then(function () { refreshFromSheet(); });
           }
-          statusEl.textContent = titles.length === 1
-            ? 'Task added for ' + assignee + ', due ' + fmtShort(due) + '.'
-            : titles.length + ' tasks added for ' + assignee + ', all due ' + fmtShort(due) + '.';
+          var confirmText = titles.length === 1
+            ? 'Task added for ' + assignee + ', due ' + fmtShort(entries[0].due) + '.'
+            : titles.length + ' tasks added for ' + assignee + ' — each with its own type, due date and details.';
+          statusEl.textContent = confirmText;
           taskRowsEl.innerHTML = '';
           addTaskRow('', false);
-          document.getElementById('fNote').value = '';
-          document.getElementById('fLink').value = '';
           renderAll();
           /* renderAll re-renders the role bar/board but keeps the status visible above the form;
              restore the confirmation so the user sees it after the re-render. */
-          document.getElementById('assignStatus').textContent = titles.length === 1
-            ? 'Task added for ' + assignee + ', due ' + fmtShort(due) + '.'
-            : titles.length + ' tasks added for ' + assignee + ', all due ' + fmtShort(due) + '.';
+          document.getElementById('assignStatus').textContent = confirmText;
           document.getElementById('board').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
@@ -2856,6 +2904,8 @@ Tomorrow's Plan:</pre>
         var reportToEl = document.getElementById('reportTo');
         reportFromEl.value = toYMD(monthStart());
         reportToEl.value = todayYMD();
+        reportFromEl.addEventListener('change', function () { renderMonthReport(); renderRange(); });
+        reportToEl.addEventListener('change', function () { renderMonthReport(); renderRange(); });
         document.getElementById('downloadReportBtn').addEventListener('click', function () {
           var statusEl = document.getElementById('reportStatus');
           var fromStr = reportFromEl.value, toStr = reportToEl.value;
@@ -2869,16 +2919,17 @@ Tomorrow's Plan:</pre>
           var mTo = parseSheetDate(toStr) || startOfDay(new Date());
           var todayT = startOfDay(new Date()).getTime();
           function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
-          var lines = [['Person', 'Tasks due', 'Done', 'Stayed due', 'Stayed-due tasks'].map(csvCell).join(',')];
+          var lines = [['Person', 'Tasks due', 'Done', 'Waiting for check', 'Stayed due', 'Stayed-due tasks'].map(csvCell).join(',')];
           rows.forEach(function (m) {
             var mine = tasks.filter(function (t) {
               var d = startOfDay(t.due).getTime();
               return t.assignee === m.name && d >= mFrom.getTime() && d <= mTo.getTime();
             });
             var done = mine.filter(function (t) { return t.status === 'Done'; }).length;
-            var stayed = mine.filter(function (t) { return t.status !== 'Done' && startOfDay(t.due).getTime() < todayT; })
+            var waiting = mine.filter(function (t) { return t.status === 'Waiting for Check'; }).length;
+            var stayed = mine.filter(function (t) { return !finishedByMember(t) && startOfDay(t.due).getTime() < todayT; })
               .sort(function (x, y) { return x.due - y.due; });
-            lines.push([m.name, mine.length, done, stayed.length, stayed.map(function (t) { return t.title; }).join('; ')].map(csvCell).join(','));
+            lines.push([m.name, mine.length, done, waiting, stayed.length, stayed.map(function (t) { return t.title; }).join('; ')].map(csvCell).join(','));
           });
           var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
           var url = URL.createObjectURL(blob);
