@@ -59,6 +59,7 @@
       }
 
       * { box-sizing: border-box; }
+      img, canvas, svg { max-width: 100%; }
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
@@ -192,8 +193,8 @@
         background: var(--pc, var(--purple)); color: var(--pc-fg, #fff);
         box-shadow: inset 0 0 0 2px rgba(255,255,255,0.22);
       }
-      .p-name { font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .tt-stats { margin-left: auto; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+      .p-name { font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .tt-stats { margin-left: auto; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-width: 0; }
       .tt-stat { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
       .tt-stat strong { color: var(--ink); font-family: "Sora", sans-serif; font-weight: 800; }
       @media (max-width: 640px) { .access-card { padding: 14px; } }
@@ -238,8 +239,10 @@
         display: flex; flex-direction: column; overflow: hidden;
       }
       .task-main { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
-      .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-      .task-title-row { display: flex; gap: 12px; align-items: flex-start; }
+      .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+      .task-title-row { display: flex; gap: 12px; align-items: flex-start; flex: 1 1 230px; min-width: 0; }
+      .task-title-row > div { min-width: 0; }
+      .task-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; flex: 1 1 auto; min-width: 0; max-width: 100%; }
       .task-avatar {
         width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
         font-family: "Sora", sans-serif; font-weight: 800; font-size: 0.82rem;
@@ -252,6 +255,8 @@
       .task-status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; margin-top: 6px; }
       .dot-done { background: var(--green); } .dot-today { background: var(--amber); } .dot-overdue { background: var(--red); } .dot-check { background: var(--gold); } .dot-future { background: var(--ink-soft); opacity: 0.5; }
       .task-note { color: var(--ink-soft); font-size: 0.92rem; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+      .task-note, .task-link, .task-student-link, .update-entry dd, .detail-grid dd { overflow-wrap: break-word; }
+      .pending-list li > span:first-child { min-width: 0; overflow-wrap: break-word; }
       .task-note strong { color: var(--ink); }
       .task-student-link { font-size: 0.88rem; font-weight: 700; color: var(--ink-soft); }
       .task-student-link button { background: none; border: none; padding: 0; font: inherit; font-weight: 800; color: var(--purple-bright); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: auto; }
@@ -270,7 +275,8 @@
         background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
         padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; text-align: left; width: 100%;
       }
-      .student-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+      .student-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+      .student-card-top > div { min-width: 0; }
       .student-card h3 { font-size: 1.05rem; }
       .student-meta { color: var(--ink-soft); font-size: 0.9rem; display: flex; flex-direction: column; gap: 2px; }
       .student-meta strong { color: var(--ink); }
@@ -510,6 +516,81 @@
       @media (prefers-color-scheme: dark) { .copy-btn { background: var(--purple-bright); color: #160a2e; } }
       .copy-status { font-size: 0.88rem; font-weight: 700; color: var(--green); min-height: 1.2em; margin-top: 10px; }
 
+      /* ---------- Receipts & invoices ---------- */
+      .receipt-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 18px; align-items: start; }
+      @media (max-width: 900px) { .receipt-layout { grid-template-columns: 1fr; } }
+      /* The receipt maker lives in its own tab (this page + ?view=receipt):
+         inside the portal the section shows a launcher instead of the maker;
+         in the receipt tab the page shows only the maker, straight away. */
+      #receipts .receipt-layout { display: none; }
+      body.receipt-only #receipts .receipt-layout { display: grid; }
+      body.receipt-only #receiptsLauncher { display: none; }
+      body.receipt-only .hero, body.receipt-only footer { display: none; }
+      body.receipt-only main section:not(#receipts) { display: none; }
+      body.receipt-only #receipts { padding-top: 22px; }
+      #receiptsBackLink { display: none; }
+      body.receipt-only #receiptsBackLink { display: inline-flex; margin-bottom: 16px; }
+      .rc-rows { display: flex; flex-direction: column; gap: 10px; }
+      .rc-row { display: grid; grid-template-columns: 1fr 128px auto; gap: 8px; align-items: end; }
+      .rc-row-agent { grid-template-columns: 1fr 1fr 118px auto; }
+      @media (max-width: 560px) { .rc-row, .rc-row-agent { grid-template-columns: 1fr 1fr; } }
+      .rc-remove {
+        background: transparent; color: var(--red); border: 1.5px solid var(--line); border-radius: 9px;
+        font-weight: 700; font-size: 0.88rem; padding: 0 14px; min-height: 44px; cursor: pointer; font-family: inherit;
+      }
+      .rc-remove:hover { border-color: var(--red); background: var(--red-bg); }
+      .sig-pad { width: 100%; height: 110px; background: #fff; border: 1.5px dashed var(--line); border-radius: 10px; touch-action: none; display: block; margin-top: 6px; }
+      .sig-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+      .sig-tools label.mini-btn { cursor: pointer; }
+      /* The paper sheet — always a white printed page, in both colour schemes */
+      .paper { background: #ffffff; color: #221638; border-radius: 6px; box-shadow: var(--shadow); border: 1px solid var(--line); padding-bottom: 24px; overflow: hidden; font-size: 0.92rem; }
+      .paper-band { background: #3d1470; color: #f5f0ff; padding: 20px 26px 16px; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; border-bottom: 4px solid #c79a2d; }
+      .paper-brand { display: flex; gap: 12px; align-items: center; min-width: 0; }
+      .paper-mono { width: 46px; height: 46px; border: 2px solid #c79a2d; border-radius: 10px; display: grid; place-items: center; font-family: "Sora", sans-serif; font-weight: 800; color: #c79a2d; font-size: 1.1rem; flex: 0 0 auto; }
+      .paper-name { font-family: "Sora", sans-serif; font-weight: 800; font-size: 1.12rem; line-height: 1.2; }
+      .paper-sub { color: #cdbcf0; font-size: 0.8rem; font-weight: 600; }
+      .paper-doc { font-family: "Sora", sans-serif; font-weight: 800; font-size: 1.45rem; color: #c79a2d; letter-spacing: 0.04em; text-align: right; line-height: 1.1; }
+      .paper-contact { padding: 10px 26px 0; color: #5b5170; font-size: 0.8rem; font-weight: 600; }
+      .paper-body { padding: 14px 26px 0; }
+      .paper-meta { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+      .paper-meta .k, .paper-to .k { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #8a7fa8; }
+      .paper-meta .v { font-weight: 700; }
+      .paper-to .name { font-family: "Sora", sans-serif; font-weight: 800; font-size: 1.05rem; }
+      .paper-to .sub { color: #5b5170; font-size: 0.85rem; }
+      .paper-table { width: 100%; border-collapse: collapse; }
+      .paper-table th { text-align: left; font-family: "Sora", sans-serif; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: #5b5170; background: #efeaf7; padding: 8px 10px; }
+      .paper-table td { padding: 8px 10px; border-bottom: 1px solid #e6def3; vertical-align: top; overflow-wrap: break-word; }
+      .paper-table .amt { text-align: right; font-weight: 700; white-space: nowrap; }
+      .paper-table th.amt { text-align: right; }
+      .paper-table .paper-total td { border-bottom: 0; border-top: 2.5px solid #c79a2d; font-family: "Sora", sans-serif; font-weight: 800; font-size: 1rem; padding-top: 10px; }
+      .paper-words { margin-top: 12px; font-size: 0.88rem; }
+      .paper-words strong { font-family: "Sora", sans-serif; }
+      .paper-note { margin-top: 10px; font-size: 0.88rem; color: #443a5e; }
+      .paper-bank { margin-top: 16px; background: #f8f5fd; border: 1px solid #e6def3; border-radius: 8px; padding: 12px 14px; font-size: 0.88rem; }
+      .paper-bank h4 { margin: 0 0 6px; font-family: "Sora", sans-serif; font-size: 0.85rem; }
+      .paper-bank div { display: flex; gap: 8px; flex-wrap: wrap; }
+      .paper-bank .bk { min-width: 118px; color: #5b5170; font-weight: 700; }
+      .paper-sigs { display: flex; gap: 26px; margin-top: 28px; flex-wrap: wrap; }
+      .paper-sig { flex: 1 1 190px; }
+      .paper-sig .sig-img { height: 46px; display: flex; align-items: flex-end; }
+      .paper-sig .sig-img img { max-height: 46px; max-width: 180px; object-fit: contain; }
+      .paper-sig .sig-line { border-top: 1.5px solid #221638; margin-top: 2px; padding-top: 6px; }
+      .paper-sig .sig-name { font-weight: 800; }
+      .paper-sig .sig-role { color: #5b5170; font-size: 0.82rem; }
+      .paper-foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid #e6def3; color: #8a7fa8; font-size: 0.78rem; text-align: center; }
+      .rc-log { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+      .rc-log-list { display: flex; flex-direction: column; }
+      .rc-log-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 0.92rem; }
+      .rc-log-row:first-child { border-top: 0; }
+      .rc-log-row .n { font-weight: 800; }
+      .rc-log-row .t { margin-left: auto; font-family: "Sora", sans-serif; font-weight: 800; }
+      .rc-log-row .meta { color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; }
+      .script-pre {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 14px 16px; overflow-x: auto; white-space: pre; margin: 12px 0 0;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8rem; line-height: 1.55; color: var(--ink);
+      }
+
       /* ---------- Footer ---------- */
       footer { margin-top: 48px; background: var(--purple-deep); color: #cfc2ee; border-top: 4px solid var(--gold); }
       .footer-inner { padding: 30px 0 34px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
@@ -525,6 +606,19 @@
         .col-table td:first-child { white-space: normal; }
         .col-table th:nth-child(2), .col-table td:nth-child(2) { display: none; }
         .score-table th:nth-child(3), .score-table td:nth-child(3) { display: none; }
+        .task-pills { justify-content: flex-start; }
+        .pill { white-space: normal; }
+      }
+      @media (max-width: 560px) {
+        .score-table th:nth-child(5), .score-table td:nth-child(5) { display: none; }
+        .card { padding: 18px; }
+        .tab-panel { padding: 18px; }
+        .task-main { padding: 16px 16px 14px; }
+        .task-footer { padding: 12px 16px; }
+        .paper-band { padding: 16px 16px 12px; }
+        .paper-contact { padding: 8px 16px 0; }
+        .paper-body { padding: 12px 16px 0; }
+        .paper-doc { font-size: 1.2rem; }
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
@@ -574,6 +668,7 @@
         <p class="hero-lede">Sabahat, Talha &amp; Erfan are all CEOs with full access.</p>
         <div class="hero-actions">
           <a class="btn btn-gold" href="#board">Open the board</a>
+          <a class="btn btn-ghost" href="?view=receipt" target="_blank" rel="noopener">Make a receipt</a>
         </div>
         <div class="hero-meta">
           <span class="hero-chip"><span class="dot"></span> Students stored in the Sheet — Students tab</span>
@@ -817,6 +912,122 @@
         </div>
       </section>
 
+      <!-- Receipts & invoices -->
+      <section id="receipts" aria-labelledby="receipts-h">
+        <a id="receiptsBackLink" class="btn btn-outline" href="?">← Back to the full portal</a>
+        <div class="section-head">
+          <h2 id="receipts-h">Receipts &amp; invoices</h2>
+          <p>The receipt sheet, EduVenture style. Pick a student or a B2B agent, add the fee lines, and download the PDF — it is named by document type, name and number — and every download is recorded in the Sheet’s Receipts tab.</p>
+        </div>
+        <div class="card" id="receiptsLauncher">
+          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">The receipt maker opens in its own tab</h3>
+          <p style="color:var(--ink-soft); font-size:0.95rem;">So you can work on a receipt or invoice while the portal stays open in this tab. The new tab opens straight to the maker, already signed in — no second sign-in. Recorded so far: <strong id="rcLogCountLauncher" style="color:var(--ink);">0 documents</strong>, saved in the Sheet’s Receipts tab.</p>
+          <div class="panel-actions">
+            <a class="btn btn-purple" href="?view=receipt" target="_blank" rel="noopener">Open the receipt maker</a>
+          </div>
+        </div>
+        <div class="receipt-layout">
+          <div class="card">
+            <form id="receiptForm">
+              <div class="form-grid">
+                <div class="field">
+                  <span style="font-weight:800; font-size:0.88rem;" id="rcDocLabel">Document</span>
+                  <div class="came-options" role="radiogroup" aria-labelledby="rcDocLabel">
+                    <label class="came-option"><input type="radio" name="rcDoc" value="Invoice" checked /> Invoice</label>
+                    <label class="came-option"><input type="radio" name="rcDoc" value="Receipt" /> Receipt</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <span style="font-weight:800; font-size:0.88rem;" id="rcForLabel">For</span>
+                  <div class="came-options" role="radiogroup" aria-labelledby="rcForLabel">
+                    <label class="came-option"><input type="radio" name="rcFor" value="Student" checked /> Student</label>
+                    <label class="came-option"><input type="radio" name="rcFor" value="Agent" /> B2B agent</label>
+                  </div>
+                </div>
+                <div class="field"><label for="rcNumber" id="rcNumberLabel">Invoice number</label><input id="rcNumber" type="text" placeholder="e.g. EV-2026-001" autocomplete="off" /></div>
+                <div class="field"><label for="rcDate">Date</label><input id="rcDate" type="date" /></div>
+                <div class="field" id="rcPayByWrap"><label for="rcPayBy">Pay by</label><input id="rcPayBy" type="date" /></div>
+              </div>
+
+              <div id="rcStudentBlock">
+                <div class="form-grid" style="margin-top:14px;">
+                  <div class="field"><label for="rcStudentPick">Student — pick from the portal</label><select id="rcStudentPick"></select></div>
+                  <div class="field"><label for="rcStudentName">…or type the name</label><input id="rcStudentName" type="text" placeholder="Student’s full name" autocomplete="off" /></div>
+                </div>
+                <div style="margin-top:14px;">
+                  <span style="font-weight:800; font-size:0.88rem;" id="rcFeesLabel">Fee lines</span>
+                  <div class="rc-rows" id="rcFeeRows" role="group" aria-labelledby="rcFeesLabel" style="margin-top:6px;"></div>
+                  <div style="margin-top:10px;"><button class="add-row-btn" type="button" id="rcAddFeeBtn">+ Add a fee line</button></div>
+                </div>
+                <div class="field" style="margin-top:14px;"><label for="rcComment">Comment (optional) — printed under the total</label><input id="rcComment" type="text" placeholder="e.g. First instalment" autocomplete="off" /></div>
+              </div>
+
+              <div id="rcAgentBlock" hidden>
+                <div class="form-grid" style="margin-top:14px;">
+                  <div class="field"><label for="rcAgentPick">Agent — pick from the portal</label><select id="rcAgentPick"></select></div>
+                  <div class="field"><label for="rcAgentName">…or type the name</label><input id="rcAgentName" type="text" placeholder="Agent’s name" autocomplete="off" /></div>
+                </div>
+                <div style="margin-top:14px;">
+                  <span style="font-weight:800; font-size:0.88rem;" id="rcAgentRowsLabel">Students on this document</span>
+                  <div class="rc-rows" id="rcAgentRows" role="group" aria-labelledby="rcAgentRowsLabel" style="margin-top:6px;"></div>
+                  <datalist id="rcAgentStudents"></datalist>
+                  <div style="margin-top:10px;"><button class="add-row-btn" type="button" id="rcAddStudentBtn">+ Add a student</button></div>
+                </div>
+              </div>
+
+              <div id="rcBankBlock">
+                <h3 style="font-size:1rem; font-weight:700; margin:20px 0 4px;">Bank details — printed on invoices</h3>
+                <p style="color:var(--ink-soft); font-size:0.9rem; margin-bottom:12px;">Type EduVenture’s bank details here and they print on the invoice, in this order: account title, account number, bank name, IBAN. Leave a line empty and it is left off the sheet.</p>
+                <div class="form-grid">
+                  <div class="field"><label for="rcBankTitle">Account title</label><input id="rcBankTitle" type="text" autocomplete="off" /></div>
+                  <div class="field"><label for="rcBankNumber">Account number</label><input id="rcBankNumber" type="text" autocomplete="off" /></div>
+                  <div class="field"><label for="rcBankName">Bank name</label><input id="rcBankName" type="text" autocomplete="off" /></div>
+                  <div class="field"><label for="rcBankIban">IBAN</label><input id="rcBankIban" type="text" autocomplete="off" /></div>
+                </div>
+              </div>
+
+              <h3 style="font-size:1rem; font-weight:700; margin:20px 0 4px;">Signatures</h3>
+              <div class="form-grid">
+                <div class="field"><label for="rcSignName">Signed for EduVenture by</label><input id="rcSignName" type="text" placeholder="Name" autocomplete="off" /></div>
+                <div class="field"><label for="rcSignRole">Designation</label><input id="rcSignRole" type="text" placeholder="e.g. CEO" autocomplete="off" /></div>
+              </div>
+              <div style="margin-top:12px;">
+                <span style="font-weight:800; font-size:0.88rem;">Signatory’s signature — draw it, or upload a photo of it</span>
+                <canvas class="sig-pad" id="rcSigPad" width="560" height="150" aria-label="Draw the signatory’s signature"></canvas>
+                <div class="sig-tools">
+                  <button class="mini-btn" type="button" id="rcSigClear">Clear</button>
+                  <label class="mini-btn" for="rcSigFile">Upload signature image</label>
+                  <input id="rcSigFile" type="file" accept="image/*" hidden />
+                </div>
+              </div>
+              <div class="form-grid" style="margin-top:14px;">
+                <div class="field"><label for="rcHandlerName">Student handler / processor</label><input id="rcHandlerName" type="text" placeholder="Name" autocomplete="off" /></div>
+              </div>
+              <div style="margin-top:12px;">
+                <span style="font-weight:800; font-size:0.88rem;">Handler’s signature — draw it, or upload a photo of it</span>
+                <canvas class="sig-pad" id="rcHdlPad" width="560" height="150" aria-label="Draw the handler’s signature"></canvas>
+                <div class="sig-tools">
+                  <button class="mini-btn" type="button" id="rcHdlClear">Clear</button>
+                  <label class="mini-btn" for="rcHdlFile">Upload signature image</label>
+                  <input id="rcHdlFile" type="file" accept="image/*" hidden />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-purple" type="button" id="rcDownloadBtn">Download PDF</button>
+                <span class="form-status" id="rcStatus" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+            <div class="rc-log">
+              <h3 style="font-size:1rem; font-weight:700;">Recorded documents — <span id="rcLogCount">0 documents</span></h3>
+              <p style="color:var(--ink-soft); font-size:0.9rem; margin:4px 0 8px;">Every downloaded invoice or receipt is written to the Sheet’s Receipts tab, so this list is still here after a refresh.</p>
+              <div class="rc-log-list" id="rcLogList"></div>
+            </div>
+          </div>
+          <div class="paper" id="receiptPaper" aria-label="Receipt preview"></div>
+        </div>
+      </section>
+
       <!-- Day end -->
       <section aria-labelledby="dayend-h">
         <div class="section-head">
@@ -1004,6 +1215,7 @@
           <button class="tab-btn" role="tab" id="tabbtn-students" aria-selected="false" aria-controls="panel-students" data-tab="students" tabindex="-1">Students</button>
           <button class="tab-btn" role="tab" id="tabbtn-updates" aria-selected="false" aria-controls="panel-updates" data-tab="updates" tabindex="-1">Daily Updates</button>
           <button class="tab-btn" role="tab" id="tabbtn-members" aria-selected="false" aria-controls="panel-members" data-tab="members" tabindex="-1">Members</button>
+          <button class="tab-btn" role="tab" id="tabbtn-receipts" aria-selected="false" aria-controls="panel-receipts" data-tab="receipts" tabindex="-1">Receipts</button>
         </div>
 
         <div class="tab-panel" role="tabpanel" id="panel-tasks" aria-labelledby="tabbtn-tasks">
@@ -1086,6 +1298,55 @@
             <a class="btn btn-purple" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">Open Members in the Sheet</a>
           </div>
         </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-receipts" aria-labelledby="tabbtn-receipts" hidden>
+          <h3>Receipts — every invoice &amp; receipt the portal made</h3>
+          <p class="panel-lede">One row per downloaded document, written by the portal the moment a PDF is downloaded from the Receipts &amp; invoices section. This tab is new — it starts working once the bridge gets the v5 Receipts addition below.</p>
+          <table class="col-table">
+            <thead><tr><th scope="col">Column</th><th scope="col">What goes in it</th><th scope="col">Example</th></tr></thead>
+            <tbody>
+              <tr><td>Document No</td><td>The invoice or receipt number typed on the document.</td><td>EV-2026-001</td></tr>
+              <tr><td>Date</td><td>The date on the document.</td><td>2026-11-28</td></tr>
+              <tr><td>Type</td><td>Whether the document was an invoice or a receipt.</td><td><span class="pill pill-status">Invoice</span> <span class="pill pill-done">Receipt</span></td></tr>
+              <tr><td>Name</td><td>The student or B2B agent the document was made for.</td><td>Zain Ullah</td></tr>
+              <tr><td>Total</td><td>The document’s total amount, in rupees.</td><td>150000</td></tr>
+            </tbody>
+          </table>
+          <h3 style="margin-top:22px;">Bridge v5 addition — Receipts</h3>
+          <p class="panel-lede">Paste this into the Apps Script bridge together with the rest of the v5 update, then redeploy as a new version of the same deployment (the link stays the same). It creates the Receipts tab if it is missing, saves each downloaded document, and sends the tab back with the rest of the portal data.</p>
+          <pre class="script-pre" id="rcScriptText">// ---- Bridge v5: Receipts tab ----
+// 1) In doPost, add this line with the other actions:
+//      if (data.action === 'addReceipt') return addReceiptRow_(data);
+// 2) In the object doGet returns, add this entry:
+//      receipts: readReceipts_(),
+function receiptsSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Receipts');
+  if (!sh) {
+    sh = ss.insertSheet('Receipts');
+    sh.appendRow(['Document No', 'Date', 'Type', 'Name', 'Total']);
+  }
+  return sh;
+}
+function addReceiptRow_(data) {
+  receiptsSheet_().appendRow([
+    data.number || '', data.date || '', data.type || '',
+    data.name || '', Number(data.total) || 0
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function readReceipts_() {
+  return receiptsSheet_().getDataRange().getValues();
+}</pre>
+          <div class="panel-actions">
+            <button class="copy-btn" id="rcScriptCopyBtn" type="button">Copy the v5 Receipts code</button>
+            <a class="btn btn-purple" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">Open Receipts in the Sheet</a>
+            <a class="btn btn-outline" href="?view=receipt" target="_blank" rel="noopener">Open the receipt maker</a>
+          </div>
+          <p class="copy-status" id="rcScriptStatus" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <!-- Template -->
@@ -1133,6 +1394,23 @@ Tomorrow's Plan:</pre>
       (function () {
         'use strict';
 
+        /* Receipt maker in its own tab: the portal's receipt links open
+           this same page again with ?view=receipt in a new tab, and that
+           view shows only the receipt maker (the body class drives the
+           CSS), so the portal tab stays untouched. The sign-in carries
+           over on its own: a tab opened from this one starts with a copy
+           of its session, and the gate reads the accepted email from
+           there.
+           The links use a query-only address ("?view=receipt") on
+           purpose: the browser resolves it against this page's own
+           address, so it reopens this exact file whatever name it was
+           saved under. Naming a file in the link instead (the old
+           "index.html?view=receipt") broke the moment a downloaded copy
+           was saved or renamed differently — the new tab landed on a
+           file that does not exist (Chrome: ERR_FILE_NOT_FOUND). */
+        var RECEIPT_MODE = /[?&]view=receipt(&|$)/.test(window.location.search);
+        if (RECEIPT_MODE) document.body.classList.add('receipt-only');
+
         /* ---------- Dates (all relative to today) ---------- */
         function startOfDay(d) { var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
         function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
@@ -1164,7 +1442,9 @@ Tomorrow's Plan:</pre>
         function dateOnlyStr(v) {
           if (v == null || v === '') return '';
           if (v instanceof Date) return isNaN(v.getTime()) ? '' : toYMD(v);
-          var s = String(v).trim();
+          /* A leading apostrophe is the text-forcing prefix the portal writes
+             with (see sheetTextValue) — never part of the date itself. */
+          var s = String(v).trim().replace(/^'+/, '');
           var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
           if (m) return m[1] + '-' + m[2] + '-' + m[3];
           var d = new Date(s);
@@ -1191,24 +1471,52 @@ Tomorrow's Plan:</pre>
            still lands, so an unparseable body counts as saved. If the bridge does
            answer with JSON saying ok:false (for example an action it does not know
            yet), or the fetch itself fails, the save counts as failed and the user is
-           told plainly that the change did not save. The page keeps working either way. */
-        function sheetPost(payload) {
+           told plainly that the change did not save. The page keeps working either way.
+           Every POST also has a 30-second limit: a save that stalls (a hung bridge
+           response used to leave the assign chain waiting forever, so the task never
+           landed and no error ever showed) now fails in 30 seconds instead, and the
+           caller can retry. Pass { quiet: true } for background retries that should
+           not flash the failure message while they are still being re-tried. */
+        function sheetPost(payload, opts) {
           if (!sheetConnected) return Promise.resolve(false);
-          return fetch(SHEET_URL, {
+          var quiet = !!(opts && opts.quiet);
+          var controller = null, timer = null;
+          var init = {
             method: 'POST', mode: 'cors',
             headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify(payload)
-          }).then(function (res) {
+          };
+          if (typeof AbortController !== 'undefined') {
+            controller = new AbortController();
+            init.signal = controller.signal;
+            timer = setTimeout(function () { try { controller.abort(); } catch (e) { /* already done */ } }, 30000);
+          }
+          function done() { if (timer) clearTimeout(timer); }
+          return fetch(SHEET_URL, init).then(function (res) {
             return res.text().then(function (body) {
+              done();
               var failed = false;
               try { var parsed = JSON.parse(body); if (parsed && parsed.ok === false) failed = true; } catch (e) { /* HTML body — the write landed */ }
-              if (failed) { setSheetStatus('That change did not save — please try again'); return false; }
+              if (failed) { if (!quiet) setSheetStatus('That change did not save — please try again'); return false; }
               return true;
-            }, function () { return true; });
+            }, function () { done(); return true; });
           }, function () {
-            setSheetStatus('That change did not save — please try again');
+            done();
+            if (!quiet) setSheetStatus('That change did not save — please try again');
             return false;
           });
+        }
+        /* The Sheet reads back anything that looks like a formula or a date: a
+           WhatsApp number starting with "+" is stored as a broken formula
+           (#ERROR!), and a leave date like 2026-11-28 is stored as a real date
+           object whose text no longer matches the "2026-11-28" the portal sends
+           when removing that leave day — so the row could never be deleted.
+           Prefixing the value with an apostrophe makes the Sheet store it as
+           plain text instead: the number keeps its "+", the date stays the
+           exact text sent, and both read back unchanged. */
+        function sheetTextValue(v) {
+          var s = String(v == null ? '' : v);
+          return /^[+=@-]/.test(s) ? "'" + s : s;
         }
         /* The Notes column holds the note, the link, the task type and the linked
            student's name together, exactly as addTask writes it. Type and student
@@ -1234,12 +1542,30 @@ Tomorrow's Plan:</pre>
           }).then(function (ok) { if (ok) refreshFromSheet(); });
         }
         function persistNewTask(task) {
+          /* Mark the task as not yet confirmed in the Sheet. applySheetData
+             clears the mark when the task's row shows up in a refresh; until
+             then the task is kept on the board and its save is retried, so a
+             stalled or failed addTask can never silently lose the task. */
+          unsavedTaskIds[task.id] = true;
           var st = task.studentId ? studentById(task.studentId) : null;
           return sheetPost({
             action: 'addTask', taskId: task.id, title: task.title, assignedTo: task.assignee,
             priority: task.priority, dueDate: toYMD(task.due), status: task.status,
             createdDate: toYMD(task.created || new Date()), completedDate: '', notes: taskNotesForSheet(task),
             agent: task.agent || '', student: st ? st.name : '', type: task.type || 'General'
+          });
+        }
+        /* Remove one leave day from the Sheet. New leave rows are stored as
+           text (see the addLeave call sites), so the plain date matches them;
+           the apostrophe form is tried as well in case a row kept the prefix.
+           The removal is also tombstoned for this session, so the day stays
+           removed in the portal even if the Sheet row itself is an older
+           date-object row the bridge cannot match. */
+        function removeLeaveEverywhere(date, member) {
+          removedLeaveKeys[date + '|' + member] = true;
+          return sheetPost({ action: 'removeLeave', date: date, member: member }, { quiet: true }).then(function (ok) {
+            if (ok) return true;
+            return sheetPost({ action: 'removeLeave', date: "'" + date, member: member }, { quiet: true });
           });
         }
         /* Row 1 is a title row and row 2 the header row — real data starts at row 3.
@@ -1269,13 +1595,28 @@ Tomorrow's Plan:</pre>
 
           /* Leave: Date | Member — merged with the leave days already known in the
              page, so a leave day marked here is never lost by a refresh. A member
-             with a leave row for today is on leave today. */
+             with a leave row for today is on leave today. A day the user removed
+             this session is skipped even if its row is still in the Sheet (older
+             rows are stored as date objects the bridge cannot match for removal),
+             and its removal is retried once in the background. */
+          var leaveRetries = [];
           sheetDataRows(data.leave, 'date').forEach(function (r) {
             var d = dateOnlyStr(r[0]), who = cellStr(r, 1);
-            if (d && who && !leaveDays.some(function (l) { return l.date === d && l.member === who; })) {
+            if (!d || !who) return;
+            var key = d + '|' + who;
+            if (removedLeaveKeys[key]) {
+              if (!leaveRemovalRetried[key]) { leaveRemovalRetried[key] = true; leaveRetries.push({ date: d, member: who }); }
+              return;
+            }
+            if (!leaveDays.some(function (l) { return l.date === d && l.member === who; })) {
               leaveDays.push({ date: d, member: who });
             }
           });
+          if (leaveRetries.length) {
+            setTimeout(function () {
+              leaveRetries.forEach(function (lr) { removeLeaveEverywhere(lr.date, lr.member); });
+            }, 0);
+          }
 
           /* Members: Name | Role | Email | Joined Date */
           var newMembers = [];
@@ -1349,7 +1690,8 @@ Tomorrow's Plan:</pre>
                 id: 'A-' + ('00' + agid++).slice(-3),
                 name: aname,
                 country: cellStr(r, 1) || '—',
-                whatsapp: cellStr(r, 2),
+                /* Strip the text-forcing apostrophe if a stored cell kept it. */
+                whatsapp: cellStr(r, 2).replace(/^'+/, ''),
                 email: cellStr(r, 3),
                 services: cellStr(r, 4),
                 status: cellStr(r, 5) || 'Active',
@@ -1366,10 +1708,12 @@ Tomorrow's Plan:</pre>
           }
 
           /* Tasks: Task ID | Title | Assigned To | Priority | Due Date | Status | Created Date | Completed Date | Notes | Agent (column J, may be absent on older rows) */
-          var newTasks = [], maxT = 0;
+          var newTasks = [], maxT = 0, seenTaskIds = {};
           sheetDataRows(data.tasks, 'task id').forEach(function (r) {
             var id = cellStr(r, 0), title = cellStr(r, 1);
             if (!id && !title) return;
+            if (id && seenTaskIds[id]) return; /* a raced retry can append the same task twice — the board shows it once */
+            if (id) seenTaskIds[id] = true;
             var num = parseInt((id.match(/(\d+)/) || [0, 0])[1], 10) || 0;
             if (num > maxT) maxT = num;
             var notesRaw = cellStr(r, 8);
@@ -1405,13 +1749,44 @@ Tomorrow's Plan:</pre>
             });
           });
           tasks = newTasks;
+          /* Tasks saved from this page: a refresh that shows the task's row in
+             the Sheet confirms the save and clears its mark. A marked task with
+             no row yet was NOT saved — it goes back on the board (never silently
+             dropped) and its save is retried in the background, up to 3 tries,
+             so one stalled addTask cannot lose the task. */
+          var taskSaveRetries = [];
+          Object.keys(unsavedTaskIds).forEach(function (uid) {
+            if (seenTaskIds[uid]) {
+              delete unsavedTaskIds[uid];
+              delete unsavedTaskRetries[uid];
+            } else if (oldTasksById[uid]) {
+              tasks.push(oldTasksById[uid]);
+              if ((unsavedTaskRetries[uid] || 0) < 3) {
+                unsavedTaskRetries[uid] = (unsavedTaskRetries[uid] || 0) + 1;
+                taskSaveRetries.push(oldTasksById[uid]);
+              }
+            }
+          });
+          if (taskSaveRetries.length) {
+            setTimeout(function () {
+              taskSaveRetries.reduce(function (p, t) {
+                return p.then(function () { return persistNewTask(t); });
+              }, Promise.resolve()).then(function () { refreshFromSheet(); });
+            }, 0);
+          }
           /* A task with no saved type takes it from its links: about a student
              → Student, naming an agent → Agent, otherwise General. */
           tasks.forEach(function (t) {
             if (!t.type) t.type = t.studentId ? 'Student' : (t.agent ? 'Agent' : 'General');
           });
-          /* New Task IDs continue from the highest T-number in the Sheet. */
+          /* New Task IDs continue from the highest T-number in the Sheet —
+             and past any board task not in the Sheet yet (an unsaved task
+             kept by the retry above), so ids never collide. */
           nextId = maxT + 1;
+          tasks.forEach(function (t) {
+            var n = parseInt((String(t.id).match(/(\d+)/) || [0, 0])[1], 10) || 0;
+            if (n >= nextId) nextId = n + 1;
+          });
 
           /* Daily Updates: Date | Member | Completed | Pending | Blockers | Tomorrow's Plan
              — keep the latest row per member per day. */
@@ -1431,6 +1806,19 @@ Tomorrow's Plan:</pre>
             };
           });
           updates = orderKeys.map(function (k) { return byKey[k]; });
+
+          /* Receipts: Document No | Date | Type | Name | Total — one row per
+             downloaded invoice/receipt (bridge v5 tab). Session records stay
+             merged in until the read-back includes them. */
+          var sheetReceipts = [];
+          sheetDataRows(data.receipts, 'document no').forEach(function (r) {
+            var no = cellStr(r, 0);
+            if (!no) return;
+            sheetReceipts.push({ number: no, date: dateOnlyStr(r[1]) || cellStr(r, 1), type: cellStr(r, 2), name: cellStr(r, 3), total: parseFloat(String(cellStr(r, 4)).replace(/,/g, '')) || 0 });
+          });
+          var seenRc = {};
+          sheetReceipts.forEach(function (x) { seenRc[x.number + '|' + x.date + '|' + x.name + '|' + x.total] = true; });
+          receiptsLog = sheetReceipts.concat(sessionReceipts.filter(function (x) { return !seenRc[x.number + '|' + x.date + '|' + x.name + '|' + x.total]; }));
 
           viewer = members.filter(function (m) { return m.name === viewerName; })[0] || members[0];
           renderAll();
@@ -1591,6 +1979,27 @@ Tomorrow's Plan:</pre>
         /* Leave days, one entry per member per day — loaded from the Sheet's Leave
            tab (Date | Member) and added to whenever leave is marked in the page. */
         var leaveDays = [];
+        /* Leave days the user removed in this session. Older leave rows were
+           stored in the Sheet as real date objects, and the bridge matches a
+           removal against the date's text — which never equals "2026-11-28" —
+           so those rows cannot be deleted by the bridge until they are removed
+           in the Sheet itself. The tombstone keeps a removed day from coming
+           back on every refresh in the meantime, and applySheetData retries
+           the removal in the background in case the row can be matched. */
+        var removedLeaveKeys = {};
+        /* Receipt records: read back from the Sheet's Receipts tab, plus the
+           ones saved this session (kept merged in until the Sheet read-back
+           includes them, so a just-downloaded document never vanishes). */
+        var receiptsLog = [];
+        var sessionReceipts = [];
+        var leaveRemovalRetried = {};
+        /* Tasks saved from this page that a refresh has not yet confirmed in
+           the Sheet, by task id, with a retry count. A task whose save stalls
+           or fails stays on the board and is re-sent on the next refresh
+           (up to 3 tries) instead of silently vanishing when applySheetData
+           replaces the board with what is in the Sheet. */
+        var unsavedTaskIds = {};
+        var unsavedTaskRetries = {};
         var members = [
           { name: 'Sabahat Gardazi', role: 'ceo', email: 'eduventurestudyadviser@gmail.com', onLeave: false },
           { name: 'Talha Farooq', role: 'ceo', email: '', onLeave: false },
@@ -1934,7 +2343,7 @@ Tomorrow's Plan:</pre>
             var html = '<article class="task" data-id="' + t.id + '"><div class="task-main">';
             html += '<div class="task-top"><div class="task-title-row"><span class="task-status-dot dot-' + c.key + '" aria-hidden="true"></span><div><h3>' + esc(t.title) + '</h3>';
             html += '<div class="task-meta"><span class="task-avatar" aria-hidden="true" style="width:22px;height:22px;font-size:0.62rem;background:' + personColor(t.assignee, members.findIndex(function(x){return x.name===t.assignee;})).bg + ';color:' + personColor(t.assignee, members.findIndex(function(x){return x.name===t.assignee;})).fg + ';border-color:transparent;">' + esc(initials(t.assignee)) + '</span><span>For <strong>' + esc(t.assignee) + '</strong></span><span>Given by ' + esc(t.by) + '</span><span>Due <strong>' + fmtShort(t.due) + '</strong></span><span>' + t.id + '</span></div></div></div>';
-            html += '<div style="display:flex; gap:6px; flex-wrap:wrap; flex:0 0 auto;"><span class="pill ' + c.pill + '">' + c.label + '</span>' +
+            html += '<div class="task-pills"><span class="pill ' + c.pill + '">' + c.label + '</span>' +
               '<span class="pill ' + prioPill + '">' + esc(t.priority) + '</span>' +
               (t.type && t.type !== 'General' ? '<span class="pill pill-status">Type: ' + esc(t.type) + '</span>' : '') +
               (t.b2b ? '<span class="pill pill-b2b">B2B agent</span>' : '') +
@@ -1992,6 +2401,9 @@ Tomorrow's Plan:</pre>
                   confirmingTaskDeleteId = null;
                   var deletedId = task.id;
                   tasks = tasks.filter(function (x) { return x.id !== deletedId; });
+                  /* A deleted task must not come back through the unsaved-save retry. */
+                  delete unsavedTaskIds[deletedId];
+                  delete unsavedTaskRetries[deletedId];
                   sheetPost({ action: 'deleteTask', taskId: deletedId }).then(function (ok) { if (ok) refreshFromSheet(); });
                 }
                 if (act === 'start' || act === 'done' || act === 'confirm' || act === 'sendback') persistTaskStatus(task);
@@ -2211,11 +2623,17 @@ Tomorrow's Plan:</pre>
                 m.onLeave = !m.onLeave;
                 var today = todayYMD();
                 if (m.onLeave) {
+                  /* Re-marking clears any removal tombstone for the day, and
+                     the date is written as text (apostrophe prefix) so the
+                     Sheet does not turn it into a date object — text is what
+                     the bridge can match when the day is later removed. */
+                  delete removedLeaveKeys[today + '|' + m.name];
+                  delete leaveRemovalRetried[today + '|' + m.name];
                   if (!leaveDays.some(function (l) { return l.date === today && l.member === m.name; })) leaveDays.push({ date: today, member: m.name });
-                  sheetPost({ action: 'addLeave', date: today, member: m.name }).then(function (ok) { if (ok) refreshFromSheet(); });
+                  sheetPost({ action: 'addLeave', date: "'" + today, member: m.name }).then(function (ok) { if (ok) refreshFromSheet(); });
                 } else {
                   leaveDays = leaveDays.filter(function (l) { return !(l.date === today && l.member === m.name); });
-                  sheetPost({ action: 'removeLeave', date: today, member: m.name }).then(function (ok) { if (ok) refreshFromSheet(); });
+                  removeLeaveEverywhere(today, m.name).then(function () { refreshFromSheet(); });
                 }
                 renderAll();
               }
@@ -2569,7 +2987,7 @@ Tomorrow's Plan:</pre>
             a.services = document.getElementById('eAServices').value.trim();
             a.status = document.getElementById('eAStatus').value;
             a.notes = document.getElementById('eANotes').value.trim();
-            var payload = { name: a.name, country: a.country === '—' ? '' : a.country, whatsapp: a.whatsapp, email: a.email, services: a.services, status: a.status, notes: a.notes, addedDate: a.addedDate || todayYMD() };
+            var payload = { name: a.name, country: a.country === '—' ? '' : a.country, whatsapp: sheetTextValue(a.whatsapp), email: a.email, services: a.services, status: a.status, notes: a.notes, addedDate: a.addedDate || todayYMD() };
             if (sheetConnected) {
               if (oldName !== newName) {
                 /* Tasks link to an agent by name, so a rename moves the links too,
@@ -2636,6 +3054,8 @@ Tomorrow's Plan:</pre>
           renderRange();
           renderTeam();
           renderAssignOptions();
+          renderReceiptOptions();
+          renderReceiptLog();
         }
 
         /* ---------- Forms ---------- */
@@ -2838,7 +3258,18 @@ Tomorrow's Plan:</pre>
           });
           if (sheetConnected) {
             createdTasks.reduce(function (p, t) { return p.then(function () { return persistNewTask(t); }); }, Promise.resolve())
-              .then(function () { refreshFromSheet(); });
+              .then(function () { return refreshFromSheet(); })
+              .then(function () {
+                /* Honest confirmation: a created task still marked unsaved after
+                   the round-trip did not reach the Sheet yet. It stays on the
+                   board and the portal keeps retrying (see applySheetData) —
+                   say so instead of claiming a clean save. */
+                var stillSaving = createdTasks.filter(function (t) { return unsavedTaskIds[t.id]; }).length;
+                if (stillSaving) {
+                  var el = document.getElementById('assignStatus');
+                  if (el) el.textContent = confirmText + ' ' + (stillSaving === 1 ? 'One task is' : stillSaving + ' tasks are') + ' still saving to the Sheet — ' + (stillSaving === 1 ? 'it stays' : 'they stay') + ' on the board and the portal keeps retrying.';
+                }
+              });
           }
           var confirmText = titles.length === 1
             ? 'Task added for ' + assignee + ', due ' + fmtShort(entries[0].due) + '.'
@@ -2899,7 +3330,8 @@ Tomorrow's Plan:</pre>
           });
           if (startsOnLeave) {
             leaveDays.push({ date: todayYMD(), member: name });
-            sheetPost({ action: 'addLeave', date: todayYMD(), member: name }).then(function (ok) { if (ok) refreshFromSheet(); });
+            /* Date written as text (apostrophe prefix) — see the leave toggle. */
+            sheetPost({ action: 'addLeave', date: "'" + todayYMD(), member: name }).then(function (ok) { if (ok) refreshFromSheet(); });
           }
           document.getElementById('memberStatus').textContent = name + ' added — they can be assigned tasks straight away.';
           document.getElementById('mName').value = '';
@@ -2928,7 +3360,10 @@ Tomorrow's Plan:</pre>
           var country = document.getElementById('aCountry').value.trim();
           var a = mkAgent(name, country || '—', document.getElementById('aWhatsapp').value.trim(), document.getElementById('aEmail').value.trim(), document.getElementById('aServices').value.trim(), document.getElementById('aStatus').value, document.getElementById('aNotes').value.trim(), 0);
           agents.push(a); selectedAgentId = a.id;
-          sheetPost({ action: 'addAgent', name: a.name, country: country, whatsapp: a.whatsapp, email: a.email, services: a.services, status: a.status, notes: a.notes, addedDate: a.addedDate }).then(function (ok) { if (ok) refreshFromSheet(); });
+          /* The WhatsApp number goes as text (apostrophe prefix when it starts
+             with "+") — as a raw value the Sheet parses "+92 …" as a formula
+             and stores #ERROR! instead of the number. */
+          sheetPost({ action: 'addAgent', name: a.name, country: country, whatsapp: sheetTextValue(a.whatsapp), email: a.email, services: a.services, status: a.status, notes: a.notes, addedDate: a.addedDate }).then(function (ok) { if (ok) refreshFromSheet(); });
           document.getElementById('aName').value = ''; document.getElementById('aCountry').value = ''; document.getElementById('aWhatsapp').value = ''; document.getElementById('aEmail').value = ''; document.getElementById('aServices').value = ''; document.getElementById('aNotes').value = '';
           renderAll();
           document.getElementById('agentStatus').textContent = name + ' added (' + a.id + ') — their page is open above.';
@@ -3060,6 +3495,506 @@ Tomorrow's Plan:</pre>
           }
         });
         document.getElementById('signOutBtn').addEventListener('click', signOut);
+
+        /* ---------- Receipts & invoices ----------
+           The PSA-style receipt sheet, rebuilt inside the portal with
+           EduVenture branding: Invoice/Receipt toggle, Student/Agent modes,
+           fee lines or per-student agent rows, bank details on invoices,
+           draw-or-upload signatures, a live paper preview and a PDF download
+           named by document type + name + number. Every download is also
+           recorded to the Sheet's Receipts tab (bridge action addReceipt,
+           v5) and the recorded list is read back on load, so it survives a
+           refresh. Nothing is kept in browser storage. */
+        function fmtRs(n) {
+          n = Math.round((+n || 0) * 100) / 100;
+          return 'Rs ' + n.toLocaleString('en-US', { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 });
+        }
+        function amountInWords(n) {
+          n = Math.floor(Math.abs(+n || 0));
+          var ones = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+          var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+          function two(x) { return x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : ''); }
+          function three(x) { return (x >= 100 ? ones[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') + (x % 100 ? two(x % 100) : ''); }
+          if (n === 0) return 'Zero';
+          var parts = [];
+          [[1000000000, 'Billion'], [1000000, 'Million'], [1000, 'Thousand']].forEach(function (sc) {
+            if (n >= sc[0]) { parts.push(three(Math.floor(n / sc[0])) + ' ' + sc[1]); n = n % sc[0]; }
+          });
+          if (n > 0) parts.push(three(n));
+          return parts.join(' ');
+        }
+        function fmtDateLabel(ymd) {
+          var d = parseSheetDate(ymd);
+          return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : String(ymd || '');
+        }
+        function rcSetStatus(msg, isError) {
+          var el = document.getElementById('rcStatus');
+          if (!el) return;
+          el.textContent = msg;
+          el.style.color = isError ? 'var(--red)' : '';
+        }
+
+        /* ----- Signature pads: draw on the canvas, or upload an image ----- */
+        function makeSigPad(canvasId, fileId, clearId) {
+          var canvas = document.getElementById(canvasId);
+          if (!canvas) return { getUrl: function () { return null; } };
+          var ctx = canvas.getContext('2d');
+          var ink = false, drawing = false, last = null;
+          function blank() { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ink = false; }
+          blank();
+          function pos(e) { var r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; }
+          canvas.addEventListener('pointerdown', function (e) { drawing = true; last = pos(e); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ } e.preventDefault(); });
+          canvas.addEventListener('pointermove', function (e) {
+            if (!drawing) return;
+            var p = pos(e);
+            ctx.strokeStyle = '#241a4d'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+            last = p; ink = true;
+          });
+          function stop() { if (drawing) { drawing = false; renderReceiptPreview(); } }
+          canvas.addEventListener('pointerup', stop);
+          canvas.addEventListener('pointercancel', stop);
+          document.getElementById(clearId).addEventListener('click', function () { blank(); renderReceiptPreview(); });
+          document.getElementById(fileId).addEventListener('change', function (e) {
+            var f = e.target.files && e.target.files[0];
+            if (!f) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+              var img = new Image();
+              img.onload = function () {
+                blank();
+                var scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+                var w = img.width * scale, h = img.height * scale;
+                ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                ink = true;
+                renderReceiptPreview();
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+          return { getUrl: function () { return ink ? canvas.toDataURL('image/jpeg', 0.92) : null; } };
+        }
+        var rcSigPadApi = makeSigPad('rcSigPad', 'rcSigFile', 'rcSigClear');
+        var rcHdlPadApi = makeSigPad('rcHdlPad', 'rcHdlFile', 'rcHdlClear');
+
+        /* ----- Fee lines (student mode) & student rows (agent mode) ----- */
+        function addFeeRow(desc, amt) {
+          var wrap = document.getElementById('rcFeeRows');
+          if (!wrap) return;
+          var row = document.createElement('div');
+          row.className = 'rc-row';
+          row.innerHTML = '<div class="field"><label>Fee description</label><input type="text" class="rc-fee-desc" placeholder="e.g. Application processing fee" autocomplete="off" /></div>' +
+            '<div class="field"><label>Amount (Rs)</label><input type="number" class="rc-fee-amt" min="0" step="any" placeholder="0" /></div>' +
+            '<button type="button" class="rc-remove">Remove</button>';
+          if (desc) row.querySelector('.rc-fee-desc').value = desc;
+          if (amt) row.querySelector('.rc-fee-amt').value = amt;
+          row.querySelector('.rc-remove').addEventListener('click', function () { row.parentNode.removeChild(row); renderReceiptPreview(); });
+          wrap.appendChild(row);
+        }
+        function addAgentRow(nm, cm, amt) {
+          var wrap = document.getElementById('rcAgentRows');
+          if (!wrap) return;
+          var row = document.createElement('div');
+          row.className = 'rc-row rc-row-agent';
+          row.innerHTML = '<div class="field"><label>Student name</label><input type="text" class="rc-ag-name" list="rcAgentStudents" placeholder="Student’s name" autocomplete="off" /></div>' +
+            '<div class="field"><label>Comment</label><input type="text" class="rc-ag-comment" placeholder="e.g. Documents complete" autocomplete="off" /></div>' +
+            '<div class="field"><label>Amount (Rs)</label><input type="number" class="rc-ag-amt" min="0" step="any" placeholder="0" /></div>' +
+            '<button type="button" class="rc-remove">Remove</button>';
+          if (nm) row.querySelector('.rc-ag-name').value = nm;
+          if (cm) row.querySelector('.rc-ag-comment').value = cm;
+          if (amt) row.querySelector('.rc-ag-amt').value = amt;
+          row.querySelector('.rc-remove').addEventListener('click', function () { row.parentNode.removeChild(row); renderReceiptPreview(); });
+          wrap.appendChild(row);
+        }
+        document.getElementById('rcAddFeeBtn').addEventListener('click', function () { addFeeRow(); });
+        document.getElementById('rcAddStudentBtn').addEventListener('click', function () { addAgentRow(); });
+
+        /* ----- Student / agent pickers (refreshed by renderAll) ----- */
+        function renderReceiptOptions() {
+          var sp = document.getElementById('rcStudentPick');
+          if (sp) {
+            var cur = sp.value;
+            sp.innerHTML = '<option value="">— Pick a student —</option>' + visibleStudents().map(function (s) {
+              return '<option value="' + s.id + '"' + (s.id === cur ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.country) + ')</option>';
+            }).join('');
+            sp.value = cur;
+          }
+          var ap = document.getElementById('rcAgentPick');
+          if (ap) {
+            var acur = ap.value;
+            ap.innerHTML = '<option value="">— Pick an agent —</option>' + visibleAgents().map(function (a) {
+              return '<option value="' + esc(a.name) + '"' + (a.name === acur ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.country) + ')</option>';
+            }).join('');
+            ap.value = acur;
+          }
+        }
+        document.getElementById('rcStudentPick').addEventListener('change', function (e) {
+          var st = studentById(e.target.value);
+          if (st) document.getElementById('rcStudentName').value = st.name;
+          renderReceiptPreview();
+        });
+        document.getElementById('rcAgentPick').addEventListener('change', function (e) {
+          if (e.target.value) {
+            document.getElementById('rcAgentName').value = e.target.value;
+            document.getElementById('rcAgentStudents').innerHTML = students.filter(function (s) { return (s.agent || '') === e.target.value; }).map(function (s) {
+              return '<option value="' + esc(s.name) + '"></option>';
+            }).join('');
+          }
+          renderReceiptPreview();
+        });
+
+        /* ----- Gather the form into one document object ----- */
+        function rcGather() {
+          var doc = (document.querySelector('input[name="rcDoc"]:checked') || {}).value || 'Invoice';
+          var forType = (document.querySelector('input[name="rcFor"]:checked') || {}).value || 'Student';
+          var dateVal = document.getElementById('rcDate').value || todayYMD();
+          var payByVal = document.getElementById('rcPayBy').value || '';
+          var fees = [], agentRows = [], name = '', metaLine = '';
+          if (forType === 'Student') {
+            name = document.getElementById('rcStudentName').value.trim();
+            var sel = document.getElementById('rcStudentPick');
+            var st = sel && sel.value ? studentById(sel.value) : null;
+            if (st) {
+              if (!name) name = st.name;
+              metaLine = [st.country, st.university, st.intake ? 'Intake ' + st.intake : ''].filter(function (x) { return x && x !== '—'; }).join(' — ');
+              if (st.agent) metaLine += (metaLine ? ' · ' : '') + 'Via agent: ' + st.agent;
+            }
+            Array.prototype.forEach.call(document.querySelectorAll('#rcFeeRows .rc-row'), function (row) {
+              var desc = row.querySelector('.rc-fee-desc').value.trim();
+              var amt = parseFloat(row.querySelector('.rc-fee-amt').value) || 0;
+              if (desc || amt) fees.push({ desc: desc || 'Fee', amount: amt });
+            });
+          } else {
+            name = document.getElementById('rcAgentName').value.trim();
+            var aSel = document.getElementById('rcAgentPick');
+            if (aSel && aSel.value && !name) name = aSel.value;
+            if (name) metaLine = 'B2B Agent';
+            Array.prototype.forEach.call(document.querySelectorAll('#rcAgentRows .rc-row'), function (row) {
+              var nm = row.querySelector('.rc-ag-name').value.trim();
+              var cm = row.querySelector('.rc-ag-comment').value.trim();
+              var amt = parseFloat(row.querySelector('.rc-ag-amt').value) || 0;
+              if (nm || amt) agentRows.push({ name: nm || 'Student', comment: cm, amount: amt });
+            });
+          }
+          var rows = forType === 'Student' ? fees : agentRows;
+          var total = rows.reduce(function (s, r) { return s + r.amount; }, 0);
+          return {
+            doc: doc, forType: forType,
+            number: document.getElementById('rcNumber').value.trim(),
+            date: dateVal, dateLabel: fmtDateLabel(dateVal),
+            payBy: payByVal, payByLabel: payByVal ? fmtDateLabel(payByVal) : '',
+            name: name, metaLine: metaLine, fees: fees, agentRows: agentRows, total: total,
+            comment: document.getElementById('rcComment').value.trim(),
+            bank: {
+              title: document.getElementById('rcBankTitle').value.trim(),
+              number: document.getElementById('rcBankNumber').value.trim(),
+              name: document.getElementById('rcBankName').value.trim(),
+              iban: document.getElementById('rcBankIban').value.trim()
+            },
+            signName: document.getElementById('rcSignName').value.trim(),
+            signRole: document.getElementById('rcSignRole').value.trim(),
+            handlerName: document.getElementById('rcHandlerName').value.trim()
+          };
+        }
+
+        /* ----- Live paper preview ----- */
+        function renderReceiptPreview() {
+          var paper = document.getElementById('receiptPaper');
+          if (!paper) return;
+          var d = rcGather();
+          var isStudent = d.forType === 'Student';
+          var table;
+          if (isStudent) {
+            var rowsH = d.fees.length ? d.fees.map(function (f) {
+              return '<tr><td>' + esc(f.desc) + '</td><td class="amt">' + esc(fmtRs(f.amount)) + '</td></tr>';
+            }).join('') : '<tr><td colspan="2" style="color:#8a7fa8;">Your fee lines appear here as you add them.</td></tr>';
+            table = '<table class="paper-table"><thead><tr><th>Description</th><th class="amt">Amount</th></tr></thead><tbody>' + rowsH +
+              '<tr class="paper-total"><td>' + (d.doc === 'Invoice' ? 'Total Due' : 'Total Received') + '</td><td class="amt">' + esc(fmtRs(d.total)) + '</td></tr></tbody></table>';
+          } else {
+            var rowsA = d.agentRows.length ? d.agentRows.map(function (r) {
+              return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.comment || '—') + '</td><td class="amt">' + esc(fmtRs(r.amount)) + '</td></tr>';
+            }).join('') : '<tr><td colspan="3" style="color:#8a7fa8;">The agent’s students appear here as you add them.</td></tr>';
+            table = '<table class="paper-table"><thead><tr><th>Student</th><th>Comment</th><th class="amt">Amount</th></tr></thead><tbody>' + rowsA +
+              '<tr class="paper-total"><td colspan="2">' + (d.doc === 'Invoice' ? 'Total Due' : 'Total Received') + '</td><td class="amt">' + esc(fmtRs(d.total)) + '</td></tr></tbody></table>';
+          }
+          var bank = '';
+          if (d.doc === 'Invoice') {
+            var bl = [];
+            if (d.bank.title) bl.push(['Account Title', d.bank.title]);
+            if (d.bank.number) bl.push(['Account Number', d.bank.number]);
+            if (d.bank.name) bl.push(['Bank Name', d.bank.name]);
+            if (d.bank.iban) bl.push(['IBAN', d.bank.iban]);
+            if (bl.length) bank = '<div class="paper-bank"><h4>Bank details — for payment</h4>' + bl.map(function (x) {
+              return '<div><span class="bk">' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>';
+            }).join('') + '</div>';
+          }
+          function sigBlock(api, nm, sub, cap) {
+            var u = api ? api.getUrl() : null;
+            return '<div class="paper-sig"><div class="sig-img">' + (u ? '<img src="' + u + '" alt="" />' : '') + '</div>' +
+              '<div class="sig-line"><div class="sig-name">' + esc(nm || ' ') + '</div><div class="sig-role">' + esc((sub ? sub + ' · ' : '') + cap) + '</div></div></div>';
+          }
+          paper.innerHTML =
+            '<div class="paper-band"><div class="paper-brand"><div class="paper-mono" aria-hidden="true">EV</div><div><div class="paper-name">EduVenture Study Adviser</div><div class="paper-sub">Study Abroad Consultancy</div></div></div><div class="paper-doc">' + esc(d.doc.toUpperCase()) + '</div></div>' +
+            '<div class="paper-contact">WhatsApp +92 300 6561444 &nbsp;|&nbsp; info@eduventurestudyadviser.com &nbsp;|&nbsp; eduventurestudyadviser.com</div>' +
+            '<div class="paper-body">' +
+              '<div class="paper-meta"><div>' +
+                '<div><span class="k">' + (d.doc === 'Invoice' ? 'Invoice No' : 'Receipt No') + '</span><br /><span class="v">' + esc(d.number || '—') + '</span></div>' +
+                '<div style="margin-top:6px;"><span class="k">Date</span><br /><span class="v">' + esc(d.dateLabel) + '</span></div>' +
+                (d.doc === 'Invoice' && d.payByLabel ? '<div style="margin-top:6px;"><span class="k">Pay by</span><br /><span class="v">' + esc(d.payByLabel) + '</span></div>' : '') +
+              '</div><div class="paper-to" style="text-align:right;"><div class="k">' + (d.doc === 'Invoice' ? 'Billed to' : 'Received from') + '</div><div class="name">' + esc(d.name || (isStudent ? 'Student name' : 'Agent name')) + '</div>' +
+                (d.metaLine ? '<div class="sub">' + esc(d.metaLine) + '</div>' : '') + '</div></div>' +
+              table +
+              '<p class="paper-words">Amount in words: <strong>Rupees ' + esc(amountInWords(d.total)) + ' Only</strong></p>' +
+              ((isStudent && d.comment) ? '<p class="paper-note"><strong>Comment:</strong> ' + esc(d.comment) + '</p>' : '') +
+              bank +
+              '<div class="paper-sigs">' + sigBlock(rcSigPadApi, d.signName, d.signRole, 'For EduVenture Study Adviser') + sigBlock(rcHdlPadApi, d.handlerName, '', 'Student Handler / Processor') + '</div>' +
+              '<div class="paper-foot">EduVenture Study Adviser · A SET ENTERPRISES Private Limited project · Thank you</div>' +
+            '</div>';
+        }
+
+        /* ----- Recorded documents list ----- */
+        function renderReceiptLog() {
+          var count = document.getElementById('rcLogCount');
+          var list = document.getElementById('rcLogList');
+          if (!count || !list) return;
+          count.textContent = receiptsLog.length + (receiptsLog.length === 1 ? ' document' : ' documents');
+          var launcherCount = document.getElementById('rcLogCountLauncher');
+          if (launcherCount) launcherCount.textContent = count.textContent;
+          if (!receiptsLog.length) {
+            list.innerHTML = '<p style="color:var(--ink-soft); font-size:0.92rem; padding:8px 2px;">No documents recorded yet — the first PDF you download appears here.</p>';
+            return;
+          }
+          var sorted = receiptsLog.slice().sort(function (a, b) {
+            return String(b.date).localeCompare(String(a.date)) || String(b.number).localeCompare(String(a.number));
+          });
+          list.innerHTML = sorted.slice(0, 30).map(function (r) {
+            return '<div class="rc-log-row"><span class="n">' + esc(r.number || '—') + '</span>' +
+              '<span class="pill ' + (r.type === 'Receipt' ? 'pill-done' : 'pill-status') + '">' + esc(r.type || '') + '</span>' +
+              '<span>' + esc(r.name) + '</span><span class="meta">' + esc(r.date) + '</span>' +
+              '<span class="t">' + esc(fmtRs(r.total)) + '</span></div>';
+          }).join('');
+        }
+        function recordReceipt(d, fileName) {
+          var rec = { number: d.number || '(no number)', date: d.date, type: d.doc, name: d.name, total: d.total };
+          sessionReceipts.push(rec);
+          receiptsLog.push(rec);
+          renderReceiptLog();
+          sheetPost({ action: 'addReceipt', number: rec.number, date: rec.date, type: rec.type, name: rec.name, total: rec.total }).then(function (ok) {
+            if (ok) {
+              rcSetStatus('PDF downloaded — ' + fileName + ' — and the record is saved in the Sheet’s Receipts tab.');
+              refreshFromSheet();
+            } else {
+              rcSetStatus('PDF downloaded — ' + fileName + '. The record could not be saved to the Sheet yet — it needs the bridge v5 Receipts addition (Inside the Sheet → Receipts tab). It stays in the list above for this session.', true);
+            }
+          });
+        }
+
+        /* ----- PDF generation (hand-built, no library needed) ----- */
+        var PDF_W = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 222, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
+        function pdfAscii(s) {
+          return String(s == null ? '' : s)
+            .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+            .replace(/[–—]/g, '-').replace(/·/g, '-').replace(/…/g, '...')
+            .replace(/[^\x20-\x7E]/g, '');
+        }
+        function pdfEsc(s) { return pdfAscii(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+        function pdfTextWidth(s, size) {
+          s = pdfAscii(s);
+          var w = 0;
+          for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); w += (c >= 32 && c <= 126) ? PDF_W[c - 32] : 278; }
+          return w * size / 1000;
+        }
+        function pdfFit(s, size, maxW) {
+          s = String(s == null ? '' : s);
+          if (pdfTextWidth(s, size) <= maxW) return s;
+          while (s.length && pdfTextWidth(s + '...', size) > maxW) s = s.slice(0, -1);
+          return s + '...';
+        }
+        function pdfWrap(s, size, maxW) {
+          var words = pdfAscii(s).split(/\s+/).filter(Boolean);
+          var lines = [], cur = '';
+          words.forEach(function (w) {
+            var t = cur ? cur + ' ' + w : w;
+            if (pdfTextWidth(t, size) <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+          });
+          if (cur) lines.push(cur);
+          return lines.length ? lines : [''];
+        }
+        function buildReceiptPdf(d, sigUrls) {
+          var ops = [];
+          function col(c) { return c[0].toFixed(3) + ' ' + c[1].toFixed(3) + ' ' + c[2].toFixed(3); }
+          var PURPLE = [0.239, 0.078, 0.439], GOLD = [0.780, 0.604, 0.176], INK = [0.133, 0.086, 0.220],
+              SOFT = [0.357, 0.318, 0.439], LILAC = [0.937, 0.918, 0.969], LINEC = [0.878, 0.847, 0.945],
+              WHITE = [1, 1, 1], SUB = [0.804, 0.737, 0.941], BANKBG = [0.973, 0.961, 0.992];
+          function rect(x, y, w, h, c) { ops.push(col(c) + ' rg ' + x + ' ' + y + ' ' + w + ' ' + h + ' re f'); }
+          function hline(x1, x2, y, c, w) { ops.push(col(c) + ' RG ' + (w || 1) + ' w ' + x1 + ' ' + y + ' m ' + x2 + ' ' + y + ' l S'); }
+          function text(x, y, s, f, size, c) { ops.push('BT /' + f + ' ' + size + ' Tf ' + col(c) + ' rg 1 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ' Tm (' + pdfEsc(s) + ') Tj ET'); }
+          function textR(xr, y, s, f, size, c) { text(xr - pdfTextWidth(s, size), y, s, f, size, c); }
+          function textC(xc, y, s, f, size, c) { text(xc - pdfTextWidth(s, size) / 2, y, s, f, size, c); }
+          var W = 595, M = 48, R = W - M;
+          rect(0, 754, W, 88, PURPLE);
+          rect(0, 750, W, 4, GOLD);
+          text(M, 804, 'EduVenture Study Adviser', 'F2', 19, WHITE);
+          text(M, 784, 'Study Abroad Consultancy', 'F1', 10.5, SUB);
+          textR(R, 798, d.doc.toUpperCase(), 'F2', 23, GOLD);
+          text(M, 728, 'WhatsApp +92 300 6561444   |   info@eduventurestudyadviser.com   |   eduventurestudyadviser.com', 'F1', 9.5, SOFT);
+          var y = 702;
+          text(M, y, (d.doc === 'Invoice' ? 'Invoice No:  ' : 'Receipt No:  ') + (d.number || '-'), 'F2', 10.5, INK);
+          text(M, y - 17, 'Date:  ' + d.dateLabel, 'F1', 10.5, INK);
+          if (d.doc === 'Invoice' && d.payByLabel) text(M, y - 34, 'Pay by:  ' + d.payByLabel, 'F1', 10.5, INK);
+          var tx = 322;
+          text(tx, y, d.doc === 'Invoice' ? 'BILLED TO' : 'RECEIVED FROM', 'F2', 8.5, SOFT);
+          text(tx, y - 20, pdfFit(d.name || '-', 13, R - tx), 'F2', 13, INK);
+          if (d.metaLine) text(tx, y - 37, pdfFit(d.metaLine, 9.5, R - tx), 'F1', 9.5, SOFT);
+          var isStudent = d.forType === 'Student';
+          var rows = isStudent ? d.fees : d.agentRows;
+          var top = 640;
+          rect(M, top - 2, R - M, 22, LILAC);
+          if (isStudent) { text(M + 8, top + 5, 'DESCRIPTION', 'F2', 9, SOFT); }
+          else { text(M + 8, top + 5, 'STUDENT', 'F2', 9, SOFT); text(252, top + 5, 'COMMENT', 'F2', 9, SOFT); }
+          textR(R - 8, top + 5, 'AMOUNT', 'F2', 9, SOFT);
+          var rowH = rows.length > 14 ? 16.5 : 20;
+          var ry = top - 2;
+          rows.forEach(function (r) {
+            ry -= rowH;
+            var base = ry + rowH - 13.5;
+            if (isStudent) { text(M + 8, base, pdfFit(r.desc, 10.5, 372), 'F1', 10.5, INK); }
+            else {
+              text(M + 8, base, pdfFit(r.name, 10.5, 188), 'F1', 10.5, INK);
+              text(252, base, pdfFit(r.comment || '', 10.5, 148), 'F1', 10.5, SOFT);
+            }
+            textR(R - 8, base, fmtRs(r.amount), 'F1', 10.5, INK);
+            hline(M, R, ry, LINEC, 0.7);
+          });
+          hline(M, R, ry, GOLD, 2);
+          var tBase = ry - 19;
+          text(R - 208, tBase, d.doc === 'Invoice' ? 'TOTAL DUE' : 'TOTAL RECEIVED', 'F2', 11, INK);
+          textR(R - 8, tBase, fmtRs(d.total), 'F2', 12.5, INK);
+          var curY = tBase - 27;
+          pdfWrap('Amount in words: Rupees ' + amountInWords(d.total) + ' Only', 10, R - M).slice(0, 2).forEach(function (ln) { text(M, curY, ln, 'F1', 10, INK); curY -= 13; });
+          if (isStudent && d.comment) {
+            curY -= 3;
+            pdfWrap('Comment: ' + d.comment, 9.5, R - M).slice(0, 2).forEach(function (ln) { text(M, curY, ln, 'F1', 9.5, SOFT); curY -= 12.5; });
+          }
+          if (d.doc === 'Invoice') {
+            var bankLines = [];
+            if (d.bank.title) bankLines.push(['Account Title', d.bank.title]);
+            if (d.bank.number) bankLines.push(['Account Number', d.bank.number]);
+            if (d.bank.name) bankLines.push(['Bank Name', d.bank.name]);
+            if (d.bank.iban) bankLines.push(['IBAN', d.bank.iban]);
+            if (bankLines.length) {
+              curY -= 8;
+              var bh = bankLines.length * 13.5 + 26;
+              rect(M, curY - bh + 15, R - M, bh, BANKBG);
+              text(M + 12, curY, 'Bank details - for payment', 'F2', 10, INK);
+              bankLines.forEach(function (bl) { curY -= 13.5; text(M + 12, curY, pdfFit(bl[0] + ':  ' + bl[1], 9.5, R - M - 24), 'F1', 9.5, INK); });
+              curY -= 10;
+            }
+          }
+          var sigLineY = Math.max(curY - 64, 98);
+          var sigs = [
+            { x: M, url: sigUrls[0], name: d.signName || '', sub: d.signRole || '', cap: 'For EduVenture Study Adviser' },
+            { x: 322, url: sigUrls[1], name: d.handlerName || '', sub: '', cap: 'Student Handler / Processor' }
+          ];
+          sigs.forEach(function (sg, i) {
+            if (sg.url) ops.push('q 150 0 0 40 ' + sg.x + ' ' + (sigLineY + 7) + ' cm /Im' + (i + 1) + ' Do Q');
+          });
+          sigs.forEach(function (sg) {
+            hline(sg.x, sg.x + 200, sigLineY, INK, 1.1);
+            if (sg.name) text(sg.x, sigLineY - 15, pdfFit(sg.name, 10.5, 200), 'F2', 10.5, INK);
+            text(sg.x, sigLineY - 28, pdfFit(sg.sub ? sg.sub + ' - ' + sg.cap : sg.cap, 8.5, 218), 'F1', 8.5, SOFT);
+          });
+          hline(M, R, 56, LINEC, 0.8);
+          textC(W / 2, 42, 'EduVenture Study Adviser - a SET ENTERPRISES Private Limited project. Thank you.', 'F1', 8.5, SOFT);
+          var content = ops.join('\n');
+          var imgObjs = [];
+          sigs.forEach(function (sg, i) { if (sg.url) imgObjs.push({ name: 'Im' + (i + 1), bin: atob(sg.url.split(',')[1]) }); });
+          var resX = imgObjs.length ? ' /XObject << ' + imgObjs.map(function (im, j) { return '/' + im.name + ' ' + (7 + j) + ' 0 R'; }).join(' ') + ' >>' : '';
+          var objects = [];
+          objects[0] = '<< /Type /Catalog /Pages 2 0 R >>';
+          objects[1] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+          objects[2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>' + resX + ' >> /Contents 6 0 R >>';
+          objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+          objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+          objects[5] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
+          imgObjs.forEach(function (im) {
+            objects.push('<< /Type /XObject /Subtype /Image /Width 560 /Height 150 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bin.length + ' >>\nstream\n' + im.bin + '\nendstream');
+          });
+          var out = '%PDF-1.4\n';
+          var offs = [];
+          objects.forEach(function (body, i) { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + body + '\nendobj\n'; });
+          var xref = out.length;
+          out += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+          offs.forEach(function (o) { var s = '0000000000' + o; out += s.slice(s.length - 10) + ' 00000 n \n'; });
+          out += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+          var bytes = new Uint8Array(out.length);
+          for (var i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xFF;
+          return new Blob([bytes], { type: 'application/pdf' });
+        }
+        function rcFileSafe(s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'document'; }
+        document.getElementById('rcDownloadBtn').addEventListener('click', function () {
+          var d = rcGather();
+          if (!d.name) { rcSetStatus('Add the ' + (d.forType === 'Student' ? 'student’s' : 'agent’s') + ' name first — the document and its record both need it.', true); return; }
+          var rows = d.forType === 'Student' ? d.fees : d.agentRows;
+          if (!rows.length || d.total <= 0) { rcSetStatus('Add at least one line with an amount first.', true); return; }
+          var blob = buildReceiptPdf(d, [rcSigPadApi.getUrl(), rcHdlPadApi.getUrl()]);
+          var fileName = rcFileSafe(d.doc) + '-' + rcFileSafe(d.name) + (d.number ? '-' + rcFileSafe(d.number) : '') + '.pdf';
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          recordReceipt(d, fileName);
+        });
+
+        /* ----- Mode toggles, live preview, init ----- */
+        function rcModeChanged() {
+          var doc = (document.querySelector('input[name="rcDoc"]:checked') || {}).value || 'Invoice';
+          var forType = (document.querySelector('input[name="rcFor"]:checked') || {}).value || 'Student';
+          document.getElementById('rcStudentBlock').hidden = forType !== 'Student';
+          document.getElementById('rcAgentBlock').hidden = forType !== 'Agent';
+          document.getElementById('rcBankBlock').hidden = doc !== 'Invoice';
+          document.getElementById('rcPayByWrap').hidden = doc !== 'Invoice';
+          document.getElementById('rcNumberLabel').textContent = doc + ' number';
+          renderReceiptPreview();
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="rcDoc"], input[name="rcFor"]'), function (r) {
+          r.addEventListener('change', rcModeChanged);
+        });
+        var receiptFormEl = document.getElementById('receiptForm');
+        receiptFormEl.addEventListener('submit', function (e) { e.preventDefault(); });
+        receiptFormEl.addEventListener('input', renderReceiptPreview);
+        receiptFormEl.addEventListener('change', renderReceiptPreview);
+        document.getElementById('rcDate').value = todayYMD();
+        document.getElementById('rcPayBy').value = toYMD(addDays(new Date(), 7));
+        addFeeRow(); addFeeRow(); addFeeRow();
+        addAgentRow();
+        rcModeChanged();
+        renderReceiptLog();
+
+        /* ----- Copy button for the bridge v5 Receipts code ----- */
+        var rcScriptBtn = document.getElementById('rcScriptCopyBtn');
+        if (rcScriptBtn) rcScriptBtn.addEventListener('click', function () {
+          var st = document.getElementById('rcScriptStatus');
+          var txt = document.getElementById('rcScriptText').textContent;
+          function done() { st.textContent = 'Copied — paste it into the Apps Script bridge with the rest of the v5 update.'; }
+          function fail() { st.textContent = 'Copy didn’t work here — select the code above and copy it manually.'; }
+          function legacy() {
+            var ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy') ? done() : fail(); } catch (err) { fail(); }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, legacy);
+          else legacy();
+        });
 
         renderAll();
         loadFromSheet();
