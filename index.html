@@ -617,6 +617,10 @@
               <label for="boardNameFilter">Show tasks for</label>
               <select id="boardNameFilter"></select>
             </div>
+            <div class="field">
+              <label for="boardTypeFilter">Type</label>
+              <select id="boardTypeFilter"></select>
+            </div>
             <div>
               <span class="filter-label" id="dueFilterLabel">Due</span>
               <div class="due-filters" role="group" aria-labelledby="dueFilterLabel" id="dueFilterBar">
@@ -778,7 +782,7 @@
       <section aria-labelledby="assign-h">
         <div class="section-head">
           <h2 id="assign-h">Assign tasks</h2>
-          <p>Write as many tasks as you need — Task 1, Task 2, Task 3 — and give every task its own type (General, Student, Agent, Internal or External), its own student or agent, due date, priority, note, link and repeat setting. Then pick one member and assign them all in one go — or give them to yourself.</p>
+          <p>Write as many tasks as you need — Task 1, Task 2, Task 3 — and give every task its own type — pick a suggestion (General, Student, Agent, Marketing, University, Finance, Internal) or type your own, like Visa or Scholarship — its own student or agent, due date, priority, note, link and repeat setting. Then pick one member and assign them all in one go — or give them to yourself.</p>
         </div>
         <div class="card">
           <form id="assignForm">
@@ -786,6 +790,15 @@
               <div class="field full">
                 <span style="font-weight:800; font-size:0.88rem;" id="tasksLabel">Tasks — every task has its own details</span>
                 <div class="task-rows" id="taskRows" role="group" aria-labelledby="tasksLabel"></div>
+                <datalist id="taskTypeSuggestions">
+                  <option value="General"></option>
+                  <option value="Student"></option>
+                  <option value="Agent"></option>
+                  <option value="Marketing"></option>
+                  <option value="University"></option>
+                  <option value="Finance"></option>
+                  <option value="Internal"></option>
+                </datalist>
                 <div>
                   <button class="add-row-btn" type="button" id="addTaskRowBtn">+ Add another task</button>
                 </div>
@@ -1011,7 +1024,7 @@
             </tbody>
           </table>
           <div class="panel-actions">
-            <a class="btn btn-purple" href="https://docs.google.com/spreadsheets/d/1eQDDHf88BH0oY8g-S2zJE6Su1eTWE3bjlya1Z2oqoPs/edit" target="_blank" rel="noopener">Open Tasks in the Sheet</a>
+            <a class="btn btn-purple" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">Open Tasks in the Sheet</a>
           </div>
         </div>
 
@@ -1032,7 +1045,7 @@
             </tbody>
           </table>
           <div class="panel-actions">
-            <a class="btn btn-purple" href="https://docs.google.com/spreadsheets/d/1eQDDHf88BH0oY8g-S2zJE6Su1eTWE3bjlya1Z2oqoPs/edit" target="_blank" rel="noopener">Open Students in the Sheet</a>
+            <a class="btn btn-purple" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">Open Students in the Sheet</a>
             <a class="btn btn-outline" href="#students">Go to Students in the portal</a>
           </div>
         </div>
@@ -1052,7 +1065,7 @@
             </tbody>
           </table>
           <div class="panel-actions">
-            <a class="btn btn-purple" href="https://docs.google.com/spreadsheets/d/1eQDDHf88BH0oY8g-S2zJE6Su1eTWE3bjlya1Z2oqoPs/edit" target="_blank" rel="noopener">Open Daily Updates in the Sheet</a>
+            <a class="btn btn-purple" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">Open Daily Updates in the Sheet</a>
             <a class="btn btn-outline" href="#template">Copy the update template</a>
           </div>
         </div>
@@ -1070,7 +1083,7 @@
             </tbody>
           </table>
           <div class="panel-actions">
-            <a class="btn btn-purple" href="https://docs.google.com/spreadsheets/d/1eQDDHf88BH0oY8g-S2zJE6Su1eTWE3bjlya1Z2oqoPs/edit" target="_blank" rel="noopener">Open Members in the Sheet</a>
+            <a class="btn btn-purple" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">Open Members in the Sheet</a>
           </div>
         </div>
       </section>
@@ -1108,7 +1121,7 @@ Tomorrow's Plan:</pre>
           <div class="brand-name">EduVenture Study Adviser</div>
           <p>Team Portal — Tasks, Students, Daily Updates &amp; Members, all in one shared Sheet.</p>
         </div>
-        <a class="btn btn-gold" href="https://docs.google.com/spreadsheets/d/1eQDDHf88BH0oY8g-S2zJE6Su1eTWE3bjlya1Z2oqoPs/edit" target="_blank" rel="noopener">
+        <a class="btn btn-gold" href="https://drive.google.com/drive/search?q=eduventure-team-portal" target="_blank" rel="noopener">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3L10.5 13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Open the Team Sheet
           </a>
@@ -1627,6 +1640,11 @@ Tomorrow's Plan:</pre>
         var confirmingAgentDeleteId = null;
 
         var boardNameFilter = 'all';
+        var boardTypeFilter = 'all';
+        /* The preset task types — offered as suggestions in each task row's
+           Type box and always listed in the board's Type filter. A task can
+           also carry any custom type typed into that box. */
+        var TASK_TYPE_PRESETS = ['General', 'Student', 'Agent', 'Marketing', 'University', 'Finance', 'Internal'];
         var dueFilter = 'all';
         var studentHandlerFilter = 'all';
         var studentCountryFilter = 'all';
@@ -1840,6 +1858,24 @@ Tomorrow's Plan:</pre>
           Array.prototype.forEach.call(document.querySelectorAll('#dueFilterBar .due-btn'), function (b) {
             b.setAttribute('aria-pressed', b.getAttribute('data-due') === dueFilter ? 'true' : 'false');
           });
+          /* Type filter: "All types", the seven presets, then any custom type
+             actually used by a task on this board (e.g. Visa, Scholarship) —
+             so a typed-in type becomes filterable as soon as a task has it. */
+          var typeSel = document.getElementById('boardTypeFilter');
+          if (typeSel) {
+            var customSeen = {}, customTypes = [];
+            boardTasks().forEach(function (t) {
+              var ty = String(t.type || '').trim();
+              if (ty && TASK_TYPE_PRESETS.indexOf(ty) === -1 && !customSeen[ty]) { customSeen[ty] = true; customTypes.push(ty); }
+            });
+            customTypes.sort(function (a, b) { return a.localeCompare(b); });
+            var allTypes = TASK_TYPE_PRESETS.concat(customTypes);
+            typeSel.innerHTML = '<option value="all">All types</option>' + allTypes.map(function (ty) {
+              return '<option value="' + esc(ty) + '">' + esc(ty) + '</option>';
+            }).join('');
+            if (boardTypeFilter !== 'all' && allTypes.indexOf(boardTypeFilter) === -1) boardTypeFilter = 'all';
+            typeSel.value = boardTypeFilter;
+          }
         }
 
         /* ---------- Rendering: board ---------- */
@@ -1861,12 +1897,14 @@ Tomorrow's Plan:</pre>
             '<div class="stat"><div class="num">' + counts.future + '</div><div class="lbl">Coming up</div></div>' +
             '<div class="stat s-green"><div class="num">' + counts.done + '</div><div class="lbl">Done</div></div>';
 
-          var vis = base.filter(matchesDueFilter);
+          var vis = base.filter(matchesDueFilter).filter(function (t) {
+            return boardTypeFilter === 'all' || (t.type || 'General') === boardTypeFilter;
+          });
           var fc = document.getElementById('filterCount');
           if (fc) {
             var who = !isCeo(viewer) ? viewer.name : (boardNameFilter === 'all' ? 'All team' : boardNameFilter);
             var when = dueFilter === 'all' ? 'all dates' : (dueFilter === 'today' ? 'due today' : (dueFilter === 'tomorrow' ? 'due tomorrow' : 'due this week'));
-            fc.textContent = 'Showing ' + vis.length + ' of ' + base.length + ' tasks — ' + who + ' · ' + when + '.';
+            fc.textContent = 'Showing ' + vis.length + ' of ' + base.length + ' tasks — ' + who + ' · ' + when + (boardTypeFilter !== 'all' ? ' · type: ' + boardTypeFilter : '') + '.';
           }
           var order = { overdue: 0, today: 1, check: 2, future: 3, done: 4 };
           var sorted = vis.slice().sort(function (a, b) {
@@ -2613,6 +2651,7 @@ Tomorrow's Plan:</pre>
 
         /* ---------- Board filters: name picker + due buttons ---------- */
         document.getElementById('boardNameFilter').addEventListener('change', function (e) { boardNameFilter = e.target.value; renderBoard(); });
+        document.getElementById('boardTypeFilter').addEventListener('change', function (e) { boardTypeFilter = e.target.value; renderBoard(); });
         Array.prototype.forEach.call(document.querySelectorAll('#dueFilterBar .due-btn'), function (b) {
           b.addEventListener('click', function () { dueFilter = b.getAttribute('data-due'); renderBoard(); });
         });
@@ -2670,7 +2709,7 @@ Tomorrow's Plan:</pre>
         var taskRowCount = 0;
         var TASK_ROW_FIELDS = [
           ['.task-title-input', 'fTitle'],
-          ['.task-type-select', 'fType'],
+          ['.task-type-input', 'fType'],
           ['.task-student-select', 'fStudent'],
           ['.task-agent-select', 'fAgent'],
           ['.task-due-input', 'fDue'],
@@ -2711,7 +2750,7 @@ Tomorrow's Plan:</pre>
           row.innerHTML = '<div class="task-row-head"><span class="task-row-num">Task</span><button type="button" class="task-row-remove">Remove</button></div>' +
             '<div class="field"><label>What needs doing?</label><input type="text" class="task-title-input" value="" /></div>' +
             '<div class="task-row-grid">' +
-              '<div class="field"><label>Task type</label><select class="task-type-select"><option>General</option><option>Student</option><option>Agent</option><option>Internal</option><option>External</option></select></div>' +
+              '<div class="field"><label>Task type</label><input type="text" class="task-type-input" list="taskTypeSuggestions" value="General" placeholder="Pick a suggestion or type your own — e.g. Visa" autocomplete="off" /></div>' +
               '<div class="field"><label>About a student (optional)</label><select class="task-student-select">' + studentOptionsHtml('') + '</select></div>' +
               '<div class="field"><label>B2B agent (optional)</label><select class="task-agent-select">' + agentOptionsHtml('') + '</select></div>' +
               '<div class="field"><label>Due date</label><input type="date" class="task-due-input" /></div>' +
@@ -2744,7 +2783,7 @@ Tomorrow's Plan:</pre>
              general task due next week. Only the assignee is shared. */
           var entries = Array.prototype.map.call(taskRowsEl.querySelectorAll('.task-row'), function (row) {
             function val(sel) { var el = row.querySelector(sel); return el ? el.value : ''; }
-            var type = val('.task-type-select') || 'General';
+            var type = (val('.task-type-input') || '').trim() || 'General';
             var studentId = val('.task-student-select') || '';
             var agentName = val('.task-agent-select') || '';
             /* If the type was left on General but a student or agent was
