@@ -334,6 +334,13 @@
       .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
       .field { display: flex; flex-direction: column; gap: 6px; }
       .field[hidden] { display: none; }
+      /* Collapsible add forms: the form stays shut until you tap to open it,
+         so the page stays short. The + turns into an × while the form is open. */
+      .collapse-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+      .collapse-toggle .collapse-title { font-size: 1.05rem; font-weight: 700; }
+      .collapse-toggle .collapse-mark { display: inline-block; font-size: 1.4rem; font-weight: 700; color: var(--purple); line-height: 1; transition: transform 0.15s ease; }
+      .collapse-toggle[aria-expanded="true"] .collapse-mark { transform: rotate(45deg); }
+      .collapse-body { margin-top: 14px; }
       .field.full { grid-column: 1 / -1; }
       .field label { font-weight: 800; font-size: 0.88rem; }
       .field input, .field select, .field textarea {
@@ -798,7 +805,8 @@
         <div class="student-grid" id="studentList"></div>
         <div id="studentDetail"></div>
         <div class="card" style="margin-top:18px;">
-          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">Add a student</h3>
+          <button type="button" class="collapse-toggle" id="studentFormToggle" aria-expanded="false" aria-controls="studentFormBody"><span class="collapse-title">Add a student</span><span class="collapse-mark" aria-hidden="true">+</span></button>
+          <div class="collapse-body" id="studentFormBody" hidden>
           <p style="color:var(--ink-soft); font-size:0.94rem; margin-bottom:16px;">The handler is who looks after this student. CEOs see all students; a team member sees only the students they handle.</p>
           <form id="studentForm">
             <div class="form-grid">
@@ -820,6 +828,7 @@
             </div>
             <div class="form-actions"><button class="btn btn-purple" type="submit">Add student</button><span class="form-status" id="studentStatus" role="status" aria-live="polite"></span></div>
           </form>
+          </div>
         </div>
       </section>
 
@@ -857,7 +866,8 @@
         <div class="student-grid" id="agentList"></div>
         <div id="agentDetail"></div>
         <div class="card" id="addAgentCard" style="margin-top:18px;">
-          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">Add a B2B agent</h3>
+          <button type="button" class="collapse-toggle" id="agentFormToggle" aria-expanded="false" aria-controls="agentFormBody"><span class="collapse-title">Add a B2B agent</span><span class="collapse-mark" aria-hidden="true">+</span></button>
+          <div class="collapse-body" id="agentFormBody" hidden>
           <p style="color:var(--ink-soft); font-size:0.94rem; margin-bottom:16px;">Only CEOs can add, edit or delete agents. Once an agent is here, their name appears in the “B2B agent” list when you assign a task — and that task shows on the agent’s page.</p>
           <form id="agentForm">
             <div class="form-grid">
@@ -871,6 +881,7 @@
             </div>
             <div class="form-actions"><button class="btn btn-purple" type="submit">Add agent</button><span class="form-status" id="agentStatus" role="status" aria-live="polite"></span></div>
           </form>
+          </div>
         </div>
       </section>
 
@@ -878,9 +889,11 @@
       <section aria-labelledby="assign-h">
         <div class="section-head">
           <h2 id="assign-h">Assign tasks</h2>
-          <p>Write as many tasks as you need — Task 1, Task 2, Task 3 — and give every task its own type — pick a suggestion (General, Student, Agent, Marketing, University, Finance, Internal) or type your own, like Visa or Scholarship — its own student or agent, due date, priority, note, link and repeat setting. Then pick one member and assign them all in one go — or give them to yourself.</p>
         </div>
         <div class="card">
+          <button type="button" class="collapse-toggle" id="assignFormToggle" aria-expanded="false" aria-controls="assignFormBody"><span class="collapse-title">Add tasks</span><span class="collapse-mark" aria-hidden="true">+</span></button>
+          <div class="collapse-body" id="assignFormBody" hidden>
+          <p style="color:var(--ink-soft); font-size:0.94rem; margin-bottom:16px;">Write as many tasks as you need — Task 1, Task 2, Task 3 — and give every task its own type — pick a suggestion (General, Student, Agent, Marketing, University, Finance, Internal) or type your own, like Visa or Scholarship — its own student or agent, due date, priority, note, link and repeat setting. Then pick one member and assign them all in one go — or give them to yourself.</p>
           <form id="assignForm">
             <div class="form-grid">
               <div class="field full">
@@ -910,6 +923,7 @@
               <span class="form-status" id="assignStatus" role="status" aria-live="polite"></span>
             </div>
           </form>
+          </div>
         </div>
       </section>
 
@@ -3106,6 +3120,19 @@ Tomorrow's Plan:</pre>
             if (wrap) wrap.hidden = !(checked && checked.value === 'agent');
           });
         });
+        /* ---------- Collapsible add forms: shut until you tap to open ----------
+           The page stays short; the form only gets big when you need it.
+           Each toggle returns a collapse() used after a successful save. */
+        function bindCollapse(toggleId, bodyId) {
+          var btn = document.getElementById(toggleId), body = document.getElementById(bodyId);
+          if (!btn || !body) return function () {};
+          function set(open) { body.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+          btn.addEventListener('click', function () { set(body.hidden); });
+          return function () { set(false); };
+        }
+        var collapseStudentForm = bindCollapse('studentFormToggle', 'studentFormBody');
+        var collapseAgentForm = bindCollapse('agentFormToggle', 'agentFormBody');
+        var collapseAssignForm = bindCollapse('assignFormToggle', 'assignFormBody');
         document.getElementById('studentForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var name = document.getElementById('sName').value.trim(); if (!name) return;
@@ -3128,6 +3155,7 @@ Tomorrow's Plan:</pre>
           if (directRadio) directRadio.checked = true;
           var sWrap = document.getElementById('sAgentWrap'); if (sWrap) sWrap.hidden = true;
           renderAll();
+          collapseStudentForm();
           document.getElementById('studentStatus').textContent = name + ' added — handled by ' + handler + (agentVal ? ' · Came via: ' + agentVal : ' · Direct') + '. Their page is open above.';
         });
 
@@ -3289,6 +3317,7 @@ Tomorrow's Plan:</pre>
              restore the confirmation so the user sees it after the re-render. */
           document.getElementById('assignStatus').textContent = confirmText;
           document.getElementById('board').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          collapseAssignForm();
         });
 
         document.getElementById('updateForm').addEventListener('submit', function (e) {
@@ -3373,6 +3402,7 @@ Tomorrow's Plan:</pre>
           sheetPost({ action: 'addAgent', name: a.name, country: country, whatsapp: sheetTextValue(a.whatsapp), email: a.email, services: a.services, status: a.status, notes: a.notes, addedDate: a.addedDate }).then(function (ok) { if (ok) refreshFromSheet(); });
           document.getElementById('aName').value = ''; document.getElementById('aCountry').value = ''; document.getElementById('aWhatsapp').value = ''; document.getElementById('aEmail').value = ''; document.getElementById('aServices').value = ''; document.getElementById('aNotes').value = '';
           renderAll();
+          collapseAgentForm();
           document.getElementById('agentStatus').textContent = name + ' added (' + a.id + ') — their page is open above.';
         });
 
