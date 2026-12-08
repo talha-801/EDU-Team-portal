@@ -2256,8 +2256,11 @@ Tomorrow's Plan:</pre>
           if (hint) hint.textContent = isCeo(viewer) ? 'Tasks due today, done today, and who is on leave' : 'Your tasks due today';
           teamTodayList.innerHTML = people.map(function (m) {
             var c = personColor(m.name, members.indexOf(m));
-            var dueToday = tasksDueOn(m.name, today);
-            var doneToday = dueToday.filter(finishedByMember).length;
+            var allToday = tasksDueOn(m.name, today);
+            var doneToday = allToday.filter(finishedByMember).length;
+            /* "Due today" means still due — a finished task no longer counts
+               as due, so a member who finished everything shows 0 due. */
+            var dueToday = allToday.filter(function (t) { return !finishedByMember(t); });
             return '<div class="tt-row">' +
               '<span class="tt-avatar" aria-hidden="true" style="--pc:' + c.bg + ';--pc-fg:' + c.fg + '">' + esc(initials(m.name)) + '</span>' +
               '<span class="p-name">' + esc(m.name) + (isCeo(m) ? ' · CEO' : '') + '</span>' +
