@@ -2425,8 +2425,7 @@ Tomorrow's Plan:</pre>
             if (t.link) html += '<a class="task-link" href="' + esc(t.link) + '" target="_blank" rel="noopener">Open attached link ↗</a>';
             var main = html + '</div>';
             var foot = '<div class="task-footer"><div class="task-actions">';
-            if (t.status === 'Not Started') foot += '<button type="button" class="mini-btn primary" data-act="start">Start task</button>';
-            if (t.status === 'Not Started' || t.status === 'In Progress') foot += '<button type="button" class="mini-btn" data-act="save-done">Save &amp; mark done</button>';
+            if (t.status === 'Not Started' || t.status === 'In Progress') foot += '<button type="button" class="mini-btn primary" data-act="save-done">Save &amp; mark done</button>';
             if (t.status === 'Not Started' || t.status === 'In Progress') foot += '<button type="button" class="mini-btn" data-act="tomorrow" title="Type a reason in the note box first">Move to tomorrow</button>';
             if (t.status === 'Waiting for Check' && isCeo(viewer)) {
               foot += '<button type="button" class="mini-btn primary" data-act="confirm">Confirm done</button>';
@@ -2436,7 +2435,7 @@ Tomorrow's Plan:</pre>
             if (isCeo(viewer)) foot += '<button type="button" class="mini-btn danger" data-act="delete">Delete task</button>';
             foot += '</div>';
             if (t.status !== 'Done') {
-              foot += '<div class="reply-row"><input type="text" data-reply placeholder="Write a note — or the reason for moving to tomorrow" aria-label="Note or reply for ' + esc(t.title) + '" /><button type="button" class="mini-btn" data-act="note">Save note</button></div>';
+              foot += '<div class="reply-row"><input type="text" data-reply placeholder="Write a note — or the reason for moving to tomorrow" aria-label="Note or reply for ' + esc(t.title) + '" /></div>';
             }
             if (isCeo(viewer) && confirmingTaskDeleteId === t.id) {
               foot += '<div class="delete-confirm" role="alert"><p><strong>Delete this task?</strong> “' + esc(t.title) + '” will be removed from the board and from the Sheet. This cannot be undone here.</p><div class="task-actions" style="margin-top:0;"><button type="button" class="mini-btn danger-solid" data-act="delete-confirm">Yes, delete task</button><button type="button" class="mini-btn" data-act="delete-cancel">Keep task</button></div></div>';
@@ -2468,7 +2467,6 @@ Tomorrow's Plan:</pre>
               btn.addEventListener('click', function () {
                 var act = btn.getAttribute('data-act');
                 if (act === 'expand-done') expandedDoneIds[id] = !expandedDoneIds[id];
-                if (act === 'start') task.status = 'In Progress';
                 if (act === 'save-done') {
                   /* One click: save any typed note, then mark done — no
                      separate Save note step and no need to Start first. */
@@ -2507,10 +2505,6 @@ Tomorrow's Plan:</pre>
                 }
                 if (act === 'confirm') { task.status = 'Done'; task.completed = new Date(); spawnNext(task); }
                 if (act === 'sendback') task.status = 'In Progress';
-                if (act === 'note') {
-                  var input = card.querySelector('[data-reply]');
-                  if (input && input.value.trim()) { task.note = input.value.trim(); if (task.studentId) { var s2 = studentById(task.studentId); if (s2) s2.timeline.push({ date: new Date(), by: viewer.name, text: input.value.trim() }); } persistTaskStatus(task); }
-                }
                 if (act === 'delete') confirmingTaskDeleteId = task.id;
                 if (act === 'delete-cancel') confirmingTaskDeleteId = null;
                 if (act === 'delete-confirm') {
@@ -2522,7 +2516,7 @@ Tomorrow's Plan:</pre>
                   delete unsavedTaskRetries[deletedId];
                   sheetPost({ action: 'deleteTask', taskId: deletedId }).then(function (ok) { if (ok) refreshFromSheet(); });
                 }
-                if (act === 'start' || act === 'save-done' || act === 'tomorrow' || act === 'confirm' || act === 'sendback') persistTaskStatus(task);
+                if (act === 'save-done' || act === 'tomorrow' || act === 'confirm' || act === 'sendback') persistTaskStatus(task);
                 renderAll();
               });
             });
